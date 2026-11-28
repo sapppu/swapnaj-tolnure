@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumbline &mdash; project plan</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font:15px/1.58 var(--font-sans);color:var(--foreground);-webkit-font-smoothing:antialiased}
+.wrap{padding:2px 0 8px}
+.eyebrow{font:600 10.5px/1.4 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted-foreground)}
+h1{font-size:clamp(38px,7vw,50px);line-height:1;letter-spacing:-.03em;margin:12px 0 12px;font-weight:650}
+.lede{font-size:16.5px;line-height:1.5;color:var(--muted-foreground);max-width:64ch;margin:0}
+.lede b{color:var(--foreground);font-weight:600}
+section{margin-top:40px}
+h2{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-family:var(--font-mono);font-weight:600;color:var(--muted-foreground);margin:0 0 16px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+h2 span{color:var(--accent);margin-right:10px}
+p{margin:0 0 12px;max-width:72ch}
+code{font-family:var(--font-mono);font-size:.9em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:22px;padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.chip{font:500 11.5px/1 var(--font-mono);color:var(--muted-foreground);border:1px solid var(--border);border-radius:999px;padding:7px 12px}
+.chip b{color:var(--foreground);font-weight:600}
+.grid3,.grid2{display:grid;gap:12px}
+.grid3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card h3{margin:0 0 7px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.card p{font-size:13.5px;line-height:1.5;color:var(--muted-foreground);margin:0;max-width:none}
+.card p b{color:var(--foreground);font-weight:600}
+.pick{border-color:var(--accent);background:var(--accent-surface)}
+.tag{display:inline-block;font:600 9.5px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:11px}
+.pick .tag{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font:600 10px/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground);padding:0 14px 9px 0;border-bottom:1px solid var(--border);vertical-align:bottom}
+td{padding:13px 14px 13px 0;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.45}
+th:last-child,td:last-child{padding-right:0}
+.stn{font-family:var(--font-mono);font-weight:600;font-size:13px}
+.sub{display:block;font-size:11.5px;color:var(--muted-foreground);line-height:1.4;margin-top:3px;font-family:var(--font-mono)}
+td b{font-weight:600}
+.a-x{color:var(--destructive);font:600 10.5px/1.4 var(--font-mono);letter-spacing:.06em}
+.a-c{color:var(--warning);font:600 10.5px/1.4 var(--font-mono);letter-spacing:.06em}
+.a-k{color:var(--muted-foreground);font:600 10.5px/1.4 var(--font-mono);letter-spacing:.06em}
+.flow{width:100%;height:auto;max-height:230px;display:block;margin:4px 0 0}
+.note{font-size:12.5px;line-height:1.5;color:var(--muted-foreground);margin-top:14px;max-width:78ch}
+.note b{color:var(--foreground);font-weight:600}
+.g{display:grid;gap:7px}
+.g-row{display:grid;grid-template-columns:54px minmax(110px,170px) 1fr;gap:12px;align-items:center}
+.g-h{font:600 11px/1 var(--font-mono);color:var(--accent)}
+.g-l{font-size:13px;line-height:1.3}
+.track{position:relative;height:22px;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px}
+ul.check{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:9px 22px}
+ul.check li{position:relative;padding-left:23px;font-size:13.5px;line-height:1.45;color:var(--muted-foreground)}
+ul.check li b{color:var(--foreground);font-weight:600}
+ul.check li::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border:1.5px solid var(--muted-foreground);border-radius:2px}
+.math{font-family:var(--font-mono);font-size:12.5px;line-height:1.9;color:var(--foreground);border-left:2px solid var(--accent);padding:2px 0 2px 14px;margin:12px 0 0}
+.math em{color:var(--muted-foreground);font-style:normal}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;line-height:1.55;color:var(--muted-foreground)}
+@media(max-width:560px){.g-row{grid-template-columns:46px 1fr;grid-template-areas:"h l" "t t"}.g-h{grid-area:h}.g-l{grid-area:l}.track{grid-area:t}table{font-size:12.5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="eyebrow">Aeron &middot; AI Research Engineer Intern &middot; 48-hour take-home</div>
+<h1>Plumbline</h1>
+<p class="lede">A quality-control checker for a weather-station network. You point it at a data pack it has never seen; it finds what is physically impossible or statistically wrong, says why in units a technician can check, and writes <b>flags.csv</b>, a <b>two-page report</b> and a <b>DECISIONS.md</b>. The name is the tool you hold against a wall to find out whether it is true.</p>
+<div class="meta">
+<span class="chip">Repo <b>firstname-lastname</b></span>
+<span class="chip">Run <b>python check.py pack/</b></span>
+<span class="chip">Stack <b>Python 3.11, stdlib only</b></span>
+<span class="chip">Budget <b>~11 h of 48</b></span>
+<span class="chip">Cost <b>&pound;0</b></span>
+</div>
+
+<section>
+<h2><span>01</span>The name</h2>
+<div class="grid3">
+<div class="card pick"><div class="tag">Pick</div><h3>Plumbline</h3><p>A plumb line tells you the wall is not true, quietly, without an opinion. Short, one word, unmistakably about measurement rather than weather, and nobody else in this applicant pool will have used it. Domain is free enough to write <b>plumbline check</b> in the README.</p></div>
+<div class="card"><div class="tag">Safe</div><h3>Ridgeline Watch</h3><p>Reads as a team inside the company that set the assignment, which is flattering but also generic. Best if you want the reviewer to feel you already work there.</p></div>
+<div class="card"><div class="tag">Punchy</div><h3>Station Canary</h3><p>Canary in a coal mine: a station that goes quiet is the warning. Very memorable, slightly cute for a QC tool, and it hints that the checker watches sensors rather than records.</p></div>
+</div>
+<p class="note">Whatever the product is called, the <b>GitHub repository must be firstname-lastname</b>. Keep the product name for the README title.</p>
+</section>
+
+<section>
+<h2><span>02</span>What is actually being graded</h2>
+<table>
+<thead><tr><th style="width:32%">The reviewer is checking</th><th>Where you prove it</th></tr></thead>
+<tbody>
+<tr><td><b>It generalises</b></td><td>The pack is mutated &mdash; a step shifted, a flatline replanted, a day duplicated &mdash; and the same command with no code change still finds them. No station ID is ever hard-coded.</td></tr>
+<tr><td><b>It reasons in units</b></td><td>Every flag carries a number, a threshold and a direction. &quot;Temperature looks odd&quot; is not a finding; &quot;frozen at 6.5&nbsp;&deg;C for 481 consecutive samples&quot; is.</td></tr>
+<tr><td><b>It found the real story</b></td><td>The maintenance log is written in local time. Convert it to UTC and four anomalies snap into place within twenty minutes. That conversion is the difference between guessing and diagnosing.</td></tr>
+<tr><td><b>It writes for a human</b></td><td>Two A4 pages, no jargon, one recommended site visit, and a per-channel verdict grid the coordinator can read in ten seconds.</td></tr>
+<tr><td><b>It shows judgement</b></td><td>DECISIONS.md names the least-certain call, the place the AI was wrong and how you caught it, and what would break at 500 stations.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2><span>03</span>The pack, decoded</h2>
+<table>
+<thead><tr><th style="width:20%">Station</th><th>What is wrong, and how you know</th><th style="width:19%">Verdict</th></tr></thead>
+<tbody>
+<tr><td><span class="stn">S01</span><span class="sub">Saddle Ridge &middot; 2913 m</span></td><td>Nothing sustained. Noisiest pressure of the eight, four of 1,174 NMEA sentences fail checksum. This is what a healthy station looks like, and it is the control case.</td><td><span class="a-k">keep</span><span class="sub">all channels</span></td></tr>
+<tr><td><span class="stn">S02</span><span class="sub">North Mesa &middot; 1623 m</span></td><td><b>Pressure steps +8.0 hPa</b> at 03-21 17:20 UTC and stays there. The eight-station sea-level mean does not move across the step, so the shift is in the sensor, not the sky. The log says the board was swapped around 11 am &mdash; 11:20 MDT is 17:20 UTC.</td><td><span class="a-c">correct</span><span class="sub">&minus;8.0 hPa after the step</span></td></tr>
+<tr><td><span class="stn">S03</span><span class="sub">Valley Library &middot; 1463 m</span></td><td><b>Temperature frozen at 6.5&nbsp;&deg;C for 481 samples</b> (03-18 06:00 to 03-21 14:00 UTC), plus four isolated spikes to exactly &minus;40.0 and 85.0. The spikes are sentinel codes, not weather.</td><td><span class="a-x">exclude</span><span class="sub">temp window, then correct spikes</span></td></tr>
+<tr><td><span class="stn">S04</span><span class="sub">Foothills Garden &middot; 1763 m</span></td><td><b>Rain tracks the network until 23 March, then stops.</b> The cumulative gap reaches &minus;29 mm by 1 April while the network collects 30 mm; then 33.4 mm lands in three samples at 04-02 16:10&ndash;16:30 with GHI at 662 W/m&sup2; and RH at 30&nbsp;%. The burst nearly cancels the deficit, so the season total looks normal &mdash; compare cumulative curves, not totals.</td><td><span class="a-x">exclude</span><span class="sub">both rain windows</span></td></tr>
+<tr><td><span class="stn">S05</span><span class="sub">Eastside Rec &middot; 1615 m</span></td><td><b>451 samples of RH above 100&nbsp;%</b>, peaking at 105, concentrated on 03-08 to 03-10; dewpoint exceeds air temperature 76 times. The sensor saturates and then keeps counting. Metadata also puts the site 20&nbsp;km from its own GPS fix, and that GPS latitude is S04&rsquo;s to four decimals &mdash; treat the coordinate as unresolved, and say what would settle it.</td><td><span class="a-x">exclude</span><span class="sub">RH, 03-07 to 03-11</span></td></tr>
+<tr><td><span class="stn">S06</span><span class="sub">South Hills Fire &middot; 1801 m</span></td><td><b>The clock silently reverted to local time at the 03-24 reboot.</b> After 16:00 UTC the daily GHI peak moves to 12:00&ndash;13:30 while every peer peaks between 18:20 and 20:50, and sunshine in the deep night (UTC 00:00&ndash;09:50) doubles from a normal 210 to 373, against about 180 for its peers. Thirty-six timestamps also duplicate through the transition.</td><td><span class="a-c">correct</span><span class="sub">+6 h, then dedupe</span></td></tr>
+<tr><td><span class="stn">S07</span><span class="sub">Riverbend Farm &middot; 1533 m</span></td><td><b>Wind ratio to its neighbours drops from 1.00 to 0.264 on 26 March</b> and never recovers &mdash; but the ratio is flat across every wind speed, and a slope through the origin gives 1/3.71. That is a units error, not a dead sensor: m/s read as km/h. The log records a new anemometer of a different brand.</td><td><span class="a-c">correct</span><span class="sub">&times;3.6 from 26 March</span></td></tr>
+<tr><td><span class="stn">S08</span><span class="sub">Plains Grange &middot; 1494 m</span></td><td><b>A 36-hour hole</b> from 03-16 13:50 to 03-18 01:40 UTC while the SIM was topped up, and then the whole of <b>04-05 duplicated and appended after 04-11</b>, values identical to the byte.</td><td><span class="a-x">exclude</span><span class="sub">duplicate day; gap is real</span></td></tr>
+</tbody>
+</table>
+<p class="note">One physical rule explains four stations: <b>the same weather hits all eight sites at once</b>. Where a station dissents alone, the station is wrong. Where all eight agree, the rule is wrong &mdash; the night-time GHI in every station is a source artefact and must be <b>kept</b>, not flagged.</p>
+</section>
+
+<section>
+<h2><span>04</span>The flow</h2>
+<svg class="flow" viewBox="0 0 920 200" role="img" aria-label="Pipeline: pack, normalise, structure, physics, agreement, verdicts, with a mutation loop back to the start">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55">
+<line x1="134" y1="72" x2="156" y2="72" marker-end="url(#ar)"/><line x1="288" y1="72" x2="310" y2="72" marker-end="url(#ar)"/>
+<line x1="442" y1="72" x2="464" y2="72" marker-end="url(#ar)"/><line x1="596" y1="72" x2="618" y2="72" marker-end="url(#ar)"/>
+<line x1="750" y1="72" x2="772" y2="72" marker-end="url(#ar)"/>
+<path d="M 839 116 L 839 168 L 69 168 L 69 116" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+</g>
+<g>
+<rect x="4" y="40" width="130" height="64" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+<rect x="158" y="40" width="130" height="64" rx="10" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+<rect x="312" y="40" width="130" height="64" rx="10" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+<rect x="466" y="40" width="130" height="64" rx="10" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+<rect x="620" y="40" width="130" height="64" rx="10" fill="none" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+<rect x="774" y="40" width="130" height="64" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+</g>
+<g font-family="var(--font-mono)" font-size="12.5" font-weight="600" fill="currentColor" text-anchor="middle">
+<text x="69" y="68">pack/</text><text x="223" y="68">normalise</text><text x="377" y="68">structure</text>
+<text x="531" y="68">physics</text><text x="685" y="68">agreement</text><text x="839" y="68">verdicts</text>
+</g>
+<g font-family="var(--font-mono)" font-size="9.5" fill="currentColor" opacity="0.62" text-anchor="middle">
+<text x="69" y="87">csv + nmea</text><text x="223" y="87">utc, schema</text><text x="377" y="87">dupes, gaps</text>
+<text x="531" y="87">rh, ghi, rain</text><text x="685" y="87">8-station mean</text><text x="839" y="87">flags.csv</text>
+</g>
+<text x="454" y="190" font-family="var(--font-mono)" font-size="10" fill="currentColor" opacity="0.62" text-anchor="middle">mutate the pack, re-run the same command &mdash; that loop is the generalisation test</text>
+</svg>
+<p class="note"><b>Order is not cosmetic.</b> Bad rows poison averages, so structure runs first. Physics is free and needs no context. Persistence catches dead sensors before they are averaged into anything. Agreement runs last because it needs clean neighbours. The clock check runs alongside everything as a cross-check.</p>
+</section>
+
+<section>
+<h2><span>05</span>Four detector families</h2>
+<div class="grid3">
+<div class="card"><h3>Structure</h3><p>Duplicated timestamps, holes, out-of-order rows, and row counts that disagree with the stated cadence. Cheap, brutal, and it needs no second station.</p></div>
+<div class="card"><h3>Physics</h3><p>Rules no instrument can argue with: RH above 100&nbsp;%, dewpoint above air temperature, sunshine with the sun below the horizon, rain under a clear midday sky, pressure that contradicts the station elevation.</p></div>
+<div class="card"><h3>Persistence</h3><p>A sensor that stops moving. Flatlines past a plausible length, sentinel values, and robust step detection on a rolling median. Runs per channel, no neighbours required.</p></div>
+<div class="card"><h3>Agreement</h3><p>The eight stations share one sky. Sea-level pressure, lapse-corrected temperature (0.0065&nbsp;&deg;C/m), rain co-occurrence, wind roses. This turns a suspicious number into an attributable fault.</p></div>
+<div class="card"><h3>Clock</h3><p>GPS time minus logger time, sentence by sentence. It catches the one fault nobody looks for: a reboot that quietly returns a logger to local time.</p></div>
+</div>
+</section>
+
+<section>
+<h2><span>06</span>Eleven hours</h2>
+<div class="g">
+<div class="g-row"><span class="g-h">0.5 h</span><span class="g-l">Repo and rig</span><div class="track"><i style="margin-left:0%;width:4.5%;background:var(--chart-1)"></i></div></div>
+<div class="g-row"><span class="g-h">2 h</span><span class="g-l">Recon</span><div class="track"><i style="margin-left:4.5%;width:18.2%;background:var(--chart-2)"></i></div></div>
+<div class="g-row"><span class="g-h">1.5 h</span><span class="g-l">Detector design</span><div class="track"><i style="margin-left:22.7%;width:13.6%;background:var(--chart-3)"></i></div></div>
+<div class="g-row"><span class="g-h">3 h</span><span class="g-l">Build</span><div class="track"><i style="margin-left:36.4%;width:27.3%;background:var(--chart-4)"></i></div></div>
+<div class="g-row"><span class="g-h">1.5 h</span><span class="g-l">Harden</span><div class="track"><i style="margin-left:63.6%;width:13.6%;background:var(--chart-5)"></i></div></div>
+<div class="g-row"><span class="g-h">1.5 h</span><span class="g-l">Report</span><div class="track"><i style="margin-left:77.3%;width:13.6%;background:var(--chart-6)"></i></div></div>
+<div class="g-row"><span class="g-h">1 h</span><span class="g-l">Ship</span><div class="track"><i style="margin-left:90.9%;width:9.1%;background:var(--chart-1)"></i></div></div>
+</div>
+<p class="note"><b>Ship</b> means DECISIONS.md in your own voice, the three-minute recording, and the submission. Protect the last hour: a perfect checker with no video scores zero on the video criterion.</p>
+</section>
+
+<section>
+<h2><span>07</span>Tools, all free</h2>
+<table>
+<thead><tr><th style="width:26%">Tool</th><th>What it is for</th><th style="width:26%">Why this one</th></tr></thead>
+<tbody>
+<tr><td><b>Python 3.11</b><span class="sub">csv, datetime, statistics, math</span></td><td>The shipped checker, end to end.</td><td>Must run on a fresh laptop with one command. No install step is a feature, not a limitation.</td></tr>
+<tr><td><b>pytest</b></td><td>Table-driven tests per detector.</td><td>Proves each rule on synthetic input before it is trusted on real data.</td></tr>
+<tr><td><b>uv</b><span class="sub">throwaway venv</span></td><td>Exploration only.</td><td>Keeps pandas and matplotlib out of the shipped code path.</td></tr>
+<tr><td><b>matplotlib</b></td><td>Eyeballing every channel.</td><td>Find the steps and flatlines by eye first, then teach the code to find them.</td></tr>
+<tr><td><b>Git and GitHub</b></td><td>Public repository named firstname-lastname.</td><td>Commits that show the reasoning, not one final dump.</td></tr>
+<tr><td><b>HTML, inline SVG, @page CSS</b></td><td>The two-page report.</td><td>Prints to A4 from any browser; no LaTeX, no dependency.</td></tr>
+<tr><td><b>OBS or Loom</b></td><td>The three-minute screen recording.</td><td>Free, no watermark on the local OBS path.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2><span>08</span>The two things worth defending</h2>
+<div class="grid2">
+<div class="card"><div class="tag">Insight</div><h3>The clock is the story</h3><p>The maintenance log is written in local mountain time, six hours behind the data. Convert it and four notes land within twenty minutes of their anomaly. This is the strongest thing in the pack. Whether it leads your DECISIONS.md is your call, and the log is there for you to check.</p></div>
+<div class="card"><div class="tag">By hand</div><h3>Solar noon at S04, 20 March</h3><p>The one calculation that cannot be delegated to a library, with the residual named instead of hidden.</p></div>
+</div>
+<div class="math">
+lat 39.754&deg; N, lon 105.146&deg; W<br>
+noon = 12:00 Z &minus; (&minus;105.146 / 15) = 12:00 + 7.010 h = 19:00.6 Z<br>
+EoT (20 Mar) &asymp; &minus;7.4 min &rarr; <em>19:08 Z &asymp; 13:08 MDT</em><br>
+GHI centroid, solar day, S04: 19:11 Z &nbsp;&middot;&nbsp; network: 18:49&ndash;19:11 Z
+</div>
+<p class="note">The cadence is 10 minutes, not 30, so sampling does not explain the gap. GHI here is a broad noisy plateau — the pack README says the values are ERA5, which is hourly, so these 10-minute rows are resampled reanalysis rather than measured irradiance. The daily maximum lands between 19:20 and 21:20 across the network against a hand figure of 19:08. The column locates noon to about an hour &mdash; enough to catch S06's six hours, not enough to validate thirty minutes.</p>
+</section>
+
+<section>
+<h2><span>09</span>Before you submit</h2>
+<ul class="check">
+<li><b>One command</b> from any working directory, on a clean machine, with no arguments hard-coded.</li>
+<li><b>No station ID</b> appears anywhere in the detection logic.</li>
+<li><b>The mutated pack</b> still yields a correct flags.csv, with no code change.</li>
+<li><b>All twelve maintenance notes</b> are matched to a finding or explicitly dismissed.</li>
+<li><b>flags.csv</b> validates: six columns, action always exclude, correct or keep, UTC timestamps.</li>
+<li><b>The report</b> is exactly two A4 pages and contains no jargon a coordinator would not know.</li>
+<li><b>DECISIONS.md</b> is under a page and a half and answers all five questions in your own voice.</li>
+<li><b>ai_logs/</b> keeps the dead ends. A clean log looks staged; a real one has a wrong turn in it.</li>
+<li><b>The data pack is not committed</b> and not shared: local only, listed in .gitignore.</li>
+<li><b>The recording</b> is three minutes, shows the command running and the report opening.</li>
+</ul>
+</section>
+
+<footer>Plan only &mdash; no data leaves this machine. The pack stays out of Git, the reasoning stays in the repository, and the last hour is reserved for the video.</footer>
+</div>
+</body>
+</html>
