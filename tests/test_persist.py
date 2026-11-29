@@ -47,6 +47,41 @@ def test_natural_zero_run_in_rain_is_not_flagged():
     assert flatline_flags(st) == []
 
 
+def _rain_pack(target, peer_values):
+    t = station({"rain_mm": target})
+    t.station_id = "X"
+    peers = []
+    for k, vals in enumerate(peer_values):
+        p = station({"rain_mm": list(vals)})
+        p.station_id = f"P{k}"
+        peers.append(p)
+    return [t, *peers]
+
+
+def test_short_resolution_capped_rain_run_with_wet_peers_not_flagged():
+    n = 60
+    target = [0.0] * 10 + [0.2] * 19 + [0.0] * (n - 29)
+    wet_peer = [0.4 if i % 3 == 0 else 0.0 for i in range(n)]
+    flags = persist.run(_rain_pack(target, [wet_peer] * 3))
+    assert [f for f in flags if f.issue == "flatline"] == []
+
+
+def test_same_resolution_capped_run_is_flagged_when_the_network_is_dry():
+    n = 60
+    target = [0.0] * 10 + [0.2] * 19 + [0.0] * (n - 29)
+    flags = persist.run(_rain_pack(target, [[0.0] * n] * 3))
+    (f,) = [f for f in flags if f.issue == "flatline"]
+    assert f.channel == "rain_mm" and "0.2" in f.note
+
+
+def test_long_rain_run_at_the_resolution_is_still_flagged():
+    n = 80
+    target = [0.0] * 10 + [0.2] * 40 + [0.0] * (n - 50)
+    wet_peer = [0.4 if i % 3 == 0 else 0.0 for i in range(n)]
+    flags = persist.run(_rain_pack(target, [wet_peer] * 3))
+    assert [f for f in flags if f.issue == "flatline"]
+
+
 def test_zero_run_in_ghi_not_flagged_but_stuck_nonzero_is():
     st = station({"ghi_wm2": [0.0] * 40})
     assert flatline_flags(st) == []

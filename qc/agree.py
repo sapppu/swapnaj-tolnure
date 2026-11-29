@@ -86,12 +86,29 @@ def _wind_events(st, stations, rule, payload, known=()):
         pre = [x for x in ratio[:start_i] if x is not None]
         post = [x for x in ratio[first_post_i:] if x is not None]
         pre_r, post_r = median(pre or pre0), median(post or post0)
-        size = pre_r - post_r                # sign: ratio fell -> the mover is negative
+        pre_s = _ratio_of_sums(vals, ref, 0, start_i, rule["wind_min_neighbour_kmh"])
+        post_s = _ratio_of_sums(vals, ref, first_post_i, len(vals),
+                                rule["wind_min_neighbour_kmh"])
+        if pre_s is None or post_s is None:
+            continue
+        size = pre_s - post_s                # sign: ratio fell -> the mover is negative
         key = (st.station_id, ch, st.orig(start_i))
-        payload[key] = ("scale_error", (pre_r, post_r, spread, n_bins,
+        payload[key] = ("scale_error", (pre_s, post_s, pre_r, post_r, spread, n_bins,
                                         st.orig(first_post_i), size))
         events.append((st.station_id, ch, st.orig(start_i), size))
     return events
+
+
+def _ratio_of_sums(vals, ref, lo, hi, min_ref):
+    """Ratio of summed station wind to summed neighbour wind over rows [lo, hi)."""
+    station_sum = ref_sum = 0.0
+    for i in range(lo, hi):
+        v, r = vals[i], ref[i]
+        if v is None or r is None or r < min_ref:
+            continue
+        station_sum += v
+        ref_sum += r
+    return station_sum / ref_sum if ref_sum else None
 
 
 def _daily_sum_ratio(times, vals, ref, min_ref):
@@ -180,14 +197,6 @@ def _break_rows(st, ratio, days, j, ic, pre_r, post_r):
     return seq[lo_k][0], seq[hi_k][0]
 
 
-def _window_txt(t0, t_change):
-    if t0 == t_change:
-        return f"at {_fmt(t0)}"
-    return f"between {_fmt(t0)} and {_fmt(t_change)}"
-
-
-
-
 # ---------------------------------------------------------------------- rain
 def _rain_events(st, stations, rule, payload, known=()):
     ch = "rain_mm"
@@ -241,14 +250,18 @@ def _rain_events(st, stations, rule, payload, known=()):
         start_i = wet_before + 1
         if end_i < start_i:
             end_i = start_i
-        burst, burst_at, burst_n = _burst(st, wet_after)
+        burst, burst_at, burst_n, burst_end = _burst(st, wet_after)
+        dry_n = (wet_after - start_i) if wet_after is not None else end_i - start_i + 1
         note = (f"cumulative rain falls {abs(size):.1f} mm behind the network median from "
-                f"{_fmt(st.orig(start_i))}; {end_i - start_i + 1} sample(s) with no rain")
-        if burst is not None:
+                f"{_fmt(st.orig(start_i))}; {dry_n} dry sample(s)")
+        if burst is not None and burst >= rule["rain_burst_mm"]:
+            end_i = burst_end
             note += (f"; a {burst:.1f} mm burst over ~{burst_n} samples follows at "
-                     f"{_fmt(st.orig(burst_at))} and stays outside the exclusion: the gauge "
-                     f"had been blocked, so the burst's total is real rain but the timing of "
-                     f"the blocked period is lost")
+                     f"{_fmt(st.orig(burst_at))} and is included in this exclusion: the "
+                     f"total is real rain, the timing is lost")
+        elif burst is not None:
+            note += (f"; a {burst:.1f} mm burst over ~{burst_n} samples follows at "
+                     f"{_fmt(st.orig(burst_at))} and stays outside the exclusion")
         key = (st.station_id, ch, st.orig(start_i))
         payload[key] = ("dry_window", note, st.orig(end_i))
         events.append((st.station_id, ch, st.orig(start_i), size))
@@ -283,14 +296,15 @@ def _peer_cumulative(stations, exclude_id: str, ch: str, stamps, known=()) -> li
 
 
 def _burst(st, wet_after, max_gap_min=70):
-    """Total of the contiguous wet run that follows the dry window, its start row
-    and sample count, measured from the last wet sample onward."""
+    """Total of the contiguous wet run that follows the dry window, its start row,
+    sample count and last wet row, measured from the last wet sample onward."""
     if wet_after is None:
-        return None, None, 0
+        return None, None, 0, None
     vals, times = st.values["rain_mm"], st.times
     total = 0.0
     n = 0
     last_wet = None
+    last_wet_i = None
     for i in range(wet_after, len(vals)):
         if vals[i] is None:
             continue
@@ -300,7 +314,8 @@ def _burst(st, wet_after, max_gap_min=70):
             total += vals[i]
             n += 1
             last_wet = times[i]
-    return total, wet_after, n
+            last_wet_i = i
+    return total, wet_after, n, last_wet_i
 
 
 # ------------------------------------------------------------------ assembly
@@ -313,15 +328,19 @@ def _assemble(events, payload, ends=None):
     for st_id, ch, t0, size in sorted(events, key=lambda e: (e[0], e[1], e[2])):
         kind, detail = payload[(st_id, ch, t0)][0], payload[(st_id, ch, t0)][1:]
         if kind == "scale_error":
-            pre_r, post_r, spread, n_bins, first_post, _sz = detail[0]
+            pre_s, post_s, pre_r, post_r, spread, n_bins, first_post, _sz = detail[0]
+            factor_s = pre_s / post_s if post_s else 1.0
+            factor_r = pre_r / post_r if post_r else 1.0
             t_end = _window_end(by_sc, st_id, ch, t0, ends.get(st_id) if ends else None)
             flag = Flag(
                 station_id=st_id, channel=ch, start=t0, end=t_end,
                 issue="scale_error", action="correct",
-                note=(f"wind ratio to neighbours {pre_r:.2f} -> {post_r:.2f} "
-                      f"{_window_txt(t0, first_post)}, flat across {n_bins} speed bin(s) "
-                      f"(spread {spread:.2f}); x{(pre_r / post_r if post_r else 1.0):.2f} "
-                      f"applied to later rows"),
+                note=(f"wind ratio to neighbours {pre_s:.2f} -> {post_s:.2f} from sums "
+                      f"(median of per-row ratios {pre_r:.2f} -> {post_r:.2f}); "
+                      f"factor x{factor_s:.2f} from sums vs x{factor_r:.2f} from medians "
+                      f"(spread {abs(factor_s - factor_r):.2f}); flat across {n_bins} "
+                      f"speed bin(s) (spread {spread:.2f}); x{factor_s:.2f} applied from "
+                      f"{_fmt(t0)} onward, break uncertain to {_fmt(first_post)}"),
             )
             out.append(flag)
         else:
@@ -571,20 +590,17 @@ def _common_clusters(stations, ch, rule, known):
 
 
 def _common_mode_keeps(stations, rule, known, current=()) -> list[Flag]:
-    """One keep row per already-faulted station and channel in the selected event.
+    """One keep row per station and channel that followed the selected event.
 
-    A clean station gets no row at all: a network-wide weather note is only
-    useful beside a real fault, and adding it to a healthy control would create
-    a false positive. A station that does not follow (flatlined, masked, or
-    outside the excursion) also gets no keep, so its own fault flag survives.
-    Downward excursions are preferred because they are the ones that mimic a
-    stuck-low sensor; if there is no downward event the strongest upward one is
-    used.
+    A healthy station gets a keep too: the weather note is evidence that its
+    readings are real, not a false positive. A station that does not follow
+    (flatlined, masked, or outside the excursion) gets no keep, so its own fault
+    flag survives. Downward excursions are preferred because they are the ones
+    that mimic a stuck-low sensor; if there is no downward event the strongest
+    upward one is used.
     """
     out: list[Flag] = []
     by_id = {st.station_id: st for st in stations}
-    with_fault = {f.station_id for f in list(known) + list(current)
-                  if f.action in ("exclude", "correct")}
     for ch in rule["common_mode_channels"]:
         candidates = _common_clusters(stations, ch, rule, known)
         if not candidates:
@@ -607,8 +623,6 @@ def _common_mode_keeps(stations, rule, known, current=()) -> list[Flag]:
         else:
             label = "pressure low" if sign < 0 else "pressure high"
         for sid, (_exc, _day, _z) in chosen["followers"].items():
-            if sid not in with_fault:
-                continue
             st = by_id[sid]
             best = None
             for i, (t, v) in enumerate(zip(st.times, st.values.get(ch, []))):

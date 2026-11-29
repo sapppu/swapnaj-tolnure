@@ -13,9 +13,9 @@ from pathlib import Path
 
 from qc import agree, clock, evidence, load, persist, physics, structure, working
 
-# structure -> physics -> clock -> corrected working copy -> persistence -> agreement
-# (see build plan; the working copy carries the original stamps in orig_times)
-STAGES_BEFORE_WORKING = (structure, physics, clock)
+# clock -> structure -> physics -> corrected working copy -> persistence -> agreement
+# (structure folds clock-caused duplicate/inversion rows into the clock row)
+STAGES_BEFORE_WORKING = (clock, structure, physics)
 STAGES_ON_WORKING = (persist, agree)
 
 

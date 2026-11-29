@@ -11,22 +11,48 @@ from collections import Counter
 from datetime import datetime, timedelta
 from statistics import median
 
+from . import clock
 from .evidence import Flag
 from .load import Station, sampling_interval
 from .rules import RULES
 
 
-def run(stations: list[Station]) -> list[Flag]:
-    """Return flags for every station."""
+def run(stations: list[Station], known=()) -> list[Flag]:
+    """Return flags for every station.
+
+    A station with a known clock offset gets no duplicate/out_of_order rows:
+    both are consequences of the shift and are folded into the clock row. Its
+    remaining windows are converted to corrected UTC.
+    """
     limit = timedelta(minutes=RULES["structure"]["gap_min_minutes"])
+    clocked = {f.station_id for f in known if f.issue == "clock_offset"}
     flags: list[Flag] = []
     for st in stations:
         cadence = timedelta(minutes=sampling_interval(st))
-        flags += _duplicates(st, cadence)
+        if st.station_id in clocked:
+            flags += _gaps(st, cadence, limit)
+            flags += _metadata(st, RULES["structure"])
+            continue
+        dups = _duplicates(st, cadence)
+        flags += dups
         flags += _gaps(st, cadence, limit)
-        flags += _decreasing(st)
+        flags += _decreasing(st, dups)
         flags += _metadata(st, RULES["structure"])
+    if clocked:
+        for f in flags:
+            if f.station_id in clocked:
+                _to_utc(stations, f)
     return flags
+
+
+def _to_utc(stations: list[Station], flag: Flag) -> None:
+    """Shift a logger-time window to corrected UTC for a clock-offset station."""
+    st = next(s for s in stations if s.station_id == flag.station_id)
+    for lo, _hi, off_s in clock.shifts(st):
+        if flag.start >= st.times[lo]:
+            flag.start += timedelta(seconds=off_s)
+        if flag.end >= st.times[lo]:
+            flag.end += timedelta(seconds=off_s)
 
 
 def _fmt(t: datetime) -> str:
@@ -112,26 +138,30 @@ def _metadata(st: Station, rule: dict) -> list[Flag]:
     )]
 
 
-def _decreasing(st: Station) -> list[Flag]:
-    """Timestamp goes backwards: flag the affected region, corrected by sorting."""
+def _decreasing(st: Station, duplicates=()) -> list[Flag]:
+    """Timestamp goes backwards: flag the affected region, corrected by sorting.
+
+    An inversion that overlaps a duplicate block is the join the duplicate made,
+    so it is folded into that duplicate row instead of becoming a second flag.
+    """
     bad = [i for i in range(1, len(st.times)) if st.times[i] < st.times[i - 1]]
     if not bad:
         return []
     # The disorder touches rows i-1 and i of each inversion. Merge adjacent
     # inversions into one contiguous window; write one flag per region.
-    flags: list[Flag] = []
+    regions: list[tuple[Flag, int]] = []
     region_hi = bad[0]
     lo_t, hi_t = st.times[bad[0]], st.times[bad[0]]
     n_inv = 1
 
-    def close(n: int) -> Flag:
+    def close(n: int) -> tuple[Flag, int]:
         noun = "inversion" if n == 1 else "inversions"
         return Flag(
             station_id=st.station_id, channel="all", start=lo_t, end=hi_t,
             issue="out_of_order", action="correct",
             note=(f"{n} timestamp {noun} across {_fmt(lo_t)} to {_fmt(hi_t)}; "
                   "sorted by timestamp"),
-        )
+        ), n
 
     for i in bad[1:]:
         if i - region_hi <= 2:                # adjacent inversions, one region
@@ -140,9 +170,33 @@ def _decreasing(st: Station) -> list[Flag]:
             lo_t = min(lo_t, st.times[i], st.times[i - 1])
             hi_t = max(hi_t, st.times[i], st.times[i - 1])
         else:
-            flags.append(close(n_inv))
+            regions.append(close(n_inv))
             region_hi = i
             n_inv = 1
             lo_t = hi_t = st.times[i]
-    flags.append(close(n_inv))
-    return flags
+    regions.append(close(n_inv))
+    kept: list[Flag] = []
+    for f, n in regions:
+        cover = next((d for d in duplicates if _is_duplicate_join(f, d, st)), None)
+        if cover is not None:
+            noun = "inversion" if n == 1 else "inversions"
+            cover.note += f"; {n} timestamp {noun} at the join folded in"
+        else:
+            kept.append(f)
+    return kept
+
+
+def _is_duplicate_join(f: Flag, d: Flag, st: Station) -> bool:
+    """True when an inversion is only the boundary of a duplicated block.
+
+    A block appended out of time order creates one inversion at its first row;
+    a block inserted mid-record also creates one at the row after its last.
+    A genuine shuffle inside or across the block spans more than one timestamp
+    and is not folded.
+    """
+    if f.start != f.end:
+        return False
+    if f.start == d.start:
+        return True
+    after = [t for t in st.times if t > d.end]
+    return bool(after) and f.start == min(after)

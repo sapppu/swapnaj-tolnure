@@ -55,7 +55,7 @@ class Station:
     orig_times: Optional[list[datetime]] = None   # set on corrected working copies
 
     def orig(self, i: int) -> datetime:
-        """Stamp of row i as originally logged (corrected copies keep the original)."""
+        """Flag timestamp for row i: corrected UTC on a corrected working copy."""
         if self.orig_times is not None:
             return self.orig_times[i]
         return self.times[i]

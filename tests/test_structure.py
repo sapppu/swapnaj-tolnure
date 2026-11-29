@@ -100,6 +100,32 @@ def test_decreasing_timestamps_corrected_by_sort():
     assert "sort" in f.note
 
 
+def test_inversion_at_a_duplicate_join_is_folded_into_the_duplicate_row():
+    # the duplicate block is appended after the record: one inversion at its start
+    ts = series(count=6) + series(count=6)
+    flags = structure.run([station(ts, 10)])
+    assert [f for f in flags if f.issue == "out_of_order"] == []
+    (dup,) = [f for f in flags if f.issue == "duplicate"]
+    assert "1 timestamp inversion at the join folded in" in dup.note
+
+
+def test_clock_shifted_station_has_no_duplicate_or_out_of_order_rows():
+    from qc import clock
+    from qc.load import GpsFix
+    ts = series(count=1200)
+    st = station(ts, 10)
+    for i in range(600, len(ts)):            # clock falls back 6 h at the midpoint
+        st.times[i] -= timedelta(hours=6)
+    st.gps = [GpsFix(logger_time=st.times[i], kind="RMC",
+                     gps_time=ts[i], lat=40.0, lon=-105.0, alt_m=None,
+                     valid=True, checksum_ok=True)
+              for i in range(0, len(st.times), 6)]
+    known = clock.run([st])
+    flags = structure.run([st], known)
+    assert not [f for f in flags if f.issue in ("duplicate", "out_of_order")]
+    assert known and "folded into this row" in known[0].note
+
+
 def test_cadence_inferred_when_interval_missing():
     ts = series()[:4] + series(T0 + timedelta(minutes=70), 2)
     flags = [f for f in structure.run([station(ts, interval_min=None)]) if f.issue == "gap"]

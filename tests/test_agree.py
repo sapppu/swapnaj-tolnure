@@ -65,7 +65,9 @@ def test_wind_scale_detected_with_measured_factor():
     f = flags[0]
     assert (f.channel, f.action) == ("wind_kmh", "correct")
     assert f"{1 / WIND_RATIO:.2f}" in f.note or "4.0" in f.note      # measured pre/post
+    assert "from sums" in f.note and "from medians" in f.note and "spread" in f.note
     assert "constant" in f.note or "flat across" in f.note
+    assert "applied from" in f.note and "uncertain" in f.note
     # window starts at the fault, runs to the record end
     assert T0 + timedelta(days=FAULT_DAY - 1) <= f.start <= T0 + timedelta(days=FAULT_DAY + 1)
     assert f.end == T0 + timedelta(days=DAYS) - timedelta(minutes=STEP)
@@ -128,7 +130,10 @@ def test_rain_blockage_flagged_with_last_wet_start_and_burst():
     assert (f.channel, f.action) == ("rain_mm", "exclude")
     # starts at the last wet sample before the divergence, not the record start
     assert f.start > T0 + timedelta(days=3)
-    assert "lost" in f.note                                                    # burst timing
+    # the catch-up burst is inside the exclusion, with the honest note
+    assert f.end >= T0 + timedelta(days=9)
+    assert "included in this exclusion" in f.note and "total is real" in f.note
+    assert "timing is lost" in f.note
 
 
 def test_natural_dry_spell_not_flagged():
@@ -178,13 +183,11 @@ def test_shifted_clock_same_agreement_results():
                if f.issue == "scale_error"]
     assert len(f_plain) == len(f_shift) == 1
     a, b = f_plain[0], f_shift[0]
-    # same fault at the same magnitudes; windows live in each station's own
-    # original stamps, so the shifted variant's window is exactly 6 h earlier
+    # windows are real UTC on both variants: the corrected stamps match
     factor_a = a.note.split("x")[-1].split()[0]
     factor_b = b.note.split("x")[-1].split()[0]
     assert factor_a == factor_b and float(factor_a) == 1 / WIND_RATIO
-    assert a.start - b.start == timedelta(hours=6)
-    assert a.end - b.end == timedelta(hours=6)
+    assert a.start == b.start and a.end == b.end
 
 
 # --------------------------------------------------------------- solar bias
@@ -270,7 +273,7 @@ def _common_station(sid, flat=False):
                    values={"temp_c": vals})
 
 
-def test_common_mode_adds_no_rows_for_healthy_or_flatlined_stations():
+def test_common_mode_keeps_healthy_followers_but_not_a_flatlined_station():
     peers = [_common_station(f"P{n}") for n in range(3)]
     flat = _common_station("F", flat=True)
     known = [evidence.Flag(station_id="F", channel="temp_c",
@@ -278,16 +281,18 @@ def test_common_mode_adds_no_rows_for_healthy_or_flatlined_stations():
                            issue="flatline", action="exclude", note="stuck")]
     keeps = [f for f in agree.run([*peers, flat], known)
              if f.issue == "common_mode" and f.channel == "temp_c"]
-    assert keeps == []
+    assert {f.station_id for f in keeps} == {"P0", "P1", "P2"}
+    assert all(f.action == "keep" for f in keeps)
+    # the non-follower keeps its own fault and gets no weather keep
+    assert not [f for f in keeps if f.station_id == "F"]
+    merged = evidence.merge(known + keeps)
+    assert [f for f in merged if f.station_id == "F" and f.issue == "flatline"]
 
 
-def test_common_mode_keeps_a_follower_that_has_another_fault():
+def test_common_mode_keeps_a_healthy_follower():
     peers = [_common_station(f"P{n}") for n in range(3)]
-    known = [evidence.Flag(station_id="P0", channel="rh_pct",
-                           start=T0, end=T0, issue="sentinel", action="correct", note="x")]
-    keeps = [f for f in agree.run(peers, known)
+    keeps = [f for f in agree.run(peers)
              if f.issue == "common_mode" and f.channel == "temp_c"]
-    assert len(keeps) == 1
-    assert keeps[0].station_id == "P0"
+    assert len(keeps) == 3
     assert keeps[0].action == "keep" and "cold snap" in keeps[0].note
     assert T0 + timedelta(days=7) <= keeps[0].start < T0 + timedelta(days=9)

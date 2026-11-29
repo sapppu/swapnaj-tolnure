@@ -38,6 +38,7 @@ def run(stations: list[Station], known: Sequence[Flag] = ()) -> list[Flag]:
     for st in stations:
         flatline_runs += _flatline_runs(st, rule)
     kept = _drop_common_mode(flatline_runs, len(stations), rule)
+    kept = _drop_resolution_cap(kept, stations, rule)
     flags = [_flatline_flag(*r) for r in kept if not _already_excluded(r, known)]
     for st in stations:
         flags += _sentinel_flags(st, rule, known)
@@ -97,6 +98,46 @@ def _drop_common_mode(runs, n_stations, rule):
         denom = max(1, n_stations - 1)
         if others / denom < frac:
             out.append(r)
+    return out
+
+
+def _drop_resolution_cap(runs, stations, rule):
+    """A short nonzero rain run at the gauge's smallest tip is resolution capping,
+    not a stuck gauge, when most peers were wet during the same window.
+
+    The test is general: the value must be the station's own smallest nonzero
+    rain sample, the run must be no longer than the cap, and at least half the
+    peers must record some rain in the window. A stuck gauge in dry weather, or
+    a long run, is still flagged.
+    """
+    max_run = rule["flatline_resolution_max_run"]
+    frac = rule["common_mode_fraction"]
+    by_id = {st.station_id: st for st in stations}
+    out = []
+    for r in runs:
+        sid, ch, s, e, v, n = r
+        if ch != "rain_mm" or v is None or v <= 0 or n > max_run:
+            out.append(r)
+            continue
+        st = by_id[sid]
+        nonzero = [x for x in st.values.get(ch, []) if x is not None and x > 0]
+        if not nonzero or v > min(nonzero) + 1e-12:
+            out.append(r)
+            continue
+        idxs = [i for i, t in enumerate(st.times) if s <= st.orig(i) <= e]
+        peers = wet = 0
+        for other in stations:
+            if other.station_id == sid or ch not in other.values:
+                continue
+            peers += 1
+            vals = dict(zip(other.times, other.values[ch]))
+            total = sum(vals[t] for t in (st.times[i] for i in idxs)
+                        if vals.get(t) is not None)
+            if total > 0:
+                wet += 1
+        if peers and wet / peers >= frac:
+            continue                         # light rain at the gauge's resolution
+        out.append(r)
     return out
 
 

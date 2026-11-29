@@ -104,11 +104,20 @@ def _flag(st: Station, seg: dict, off_s: float, rule) -> Flag:
     end = st.times[-1] + timedelta(seconds=off_s)
 
     stamps = Counter(st.times)
-    dup = sum(1 for i in range(lo_idx, len(st.times)) if stamps[st.times[i]] > 1)
+    dup_ts = sum(1 for c in stamps.values() if c > 1)
+    extra = sum(c - 1 for c in stamps.values() if c > 1)
+    inversions = sum(1 for i in range(1, len(st.times)) if st.times[i] < st.times[i - 1])
+    folded = []
+    if dup_ts:
+        folded.append(f"{dup_ts} duplicate timestamp(s) ({extra} extra copies)")
+    if inversions:
+        folded.append(f"{inversions} inversion(s)")
+    tail = (f"; {' and '.join(folded)} folded into this row" if folded
+            else "; no duplicate or out-of-order rows")
     hours = off_s / 3600
     note = (f"GPS time minus logger time is {hours:+.0f} h over {seg['n']} fix(es); "
-            f"{hours:+.0f} h applied to rows logged after {_fmt(st.times[lo_idx])}; "
-            f"{dup} duplicate timestamp(s) among the shifted rows")
+            f"{hours:+.0f} h applied to rows stamped after {_fmt(st.times[lo_idx])} "
+            f"logger time{tail}")
     return Flag(station_id=st.station_id, channel="all", start=start, end=end,
                 issue="clock_offset", action="correct", note=note)
 

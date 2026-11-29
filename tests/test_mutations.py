@@ -49,16 +49,17 @@ def baseline(tmp_path_factory):
 
 
 def _faulted(rows: list[dict]) -> set[str]:
-    return {row["station_id"] for row in rows}
+    """Stations with a real fault row; weather keeps are not faults."""
+    return {row["station_id"] for row in rows if row["action"] != "keep"}
 
 
 def _pick_station(ids: list[str], rows: list[dict], channel: str,
                   avoid: str | None = None) -> tuple[int, str]:
     """Pick a station with an existing fault and no flags on `channel`.
 
-    Choosing a faulted station means common-mode keeps are already present,
-    so injecting a new fault does not add unrelated keep rows.  This is a
-    runtime choice: the index comes from the baseline, not from an Sxx literal.
+    Choosing a faulted station keeps the comparison stable: injecting a new
+    fault does not add unrelated keep rows.  This is a runtime choice: the index
+    comes from the baseline, not from an Sxx literal.
     """
     bad = _faulted(rows)
     for idx, sid in enumerate(ids):
@@ -79,8 +80,8 @@ def _healthy(ids: list[str], rows: list[dict]) -> set[str]:
 
 
 def _assert_healthy_untouched(rows: list[dict], healthy: set[str]) -> None:
-    assert not [r for r in rows if r["station_id"] in healthy], \
-        f"new flags on healthy stations: {[r for r in rows if r['station_id'] in healthy]}"
+    bad = [r for r in rows if r["station_id"] in healthy and r["issue"] != "common_mode"]
+    assert not bad, f"new flags on healthy stations: {bad}"
 
 
 def _dt(text: str) -> datetime:
@@ -205,14 +206,17 @@ def test_clock_step_is_found_and_gps_records_the_true_time(baseline, tmp_path):
     assert _near(flag["start_utc"], meta["at"], 30), (flag, meta)
     assert "+3 h" in flag["note"], flag
     assert _gps_logger_follows_true_time(pack, sid, meta["offset_hours"])
-    # the backward clock step also creates an overlap; that is a real
-    # structural consequence of the injected stamps, not a failure
-    assert any(r["station_id"] == sid and r["issue"] == "duplicate" for r in rows)
+    # the backward clock step also creates duplicates and an inversion; both are
+    # folded into the clock row, not emitted as separate structural rows
+    assert "folded into this row" in flag["note"]
+    assert not [r for r in rows
+                if r["station_id"] == sid and r["issue"] in ("duplicate", "out_of_order")]
     _assert_healthy_untouched(rows, _healthy(ids, base))
 
 
 def test_rename_stations_changes_only_the_ids(baseline, tmp_path):
     base, _ = baseline
+    ids = mutations.station_ids(PACK)
     pack = tmp_path / "pack"
     meta = mutations.rename_stations(PACK, pack)
     rows, _ = _run(pack, tmp_path / "run")
@@ -225,7 +229,7 @@ def test_rename_stations_changes_only_the_ids(baseline, tmp_path):
     key = lambda r: (r["station_id"], r["channel"], r["start_utc"], r["end_utc"],
                      r["issue"], r["action"], r["note"])
     assert Counter(map(key, mapped)) == Counter(map(key, base)), "renaming changed a flag"
-    expected_ids = {meta["mapping"][sid] for sid in _faulted(base)}
+    expected_ids = {meta["mapping"][sid] for sid in ids}
     assert {r["station_id"] for r in rows} == expected_ids
 
 

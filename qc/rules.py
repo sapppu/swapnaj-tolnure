@@ -19,6 +19,9 @@ RULES = {
     },
     "persistence": {
         "flatline_min_run": 18,           # identical consecutive samples (3 h at 10 min)
+        "flatline_resolution_max_run": 36,  # a short rain run at the gauge's smallest
+                                          # nonzero tip is resolution capping in light
+                                          # rain, not a stuck gauge (6 h at 10 min)
         "flatline_exempt_zero": ("ghi_wm2", "rain_mm"),  # zero runs are normal here
         "flatline_exempt_channels": ("wind_dir_deg",),   # a resting vane reads a constant
                                                           # direction in calm weather
