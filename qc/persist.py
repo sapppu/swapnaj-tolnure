@@ -33,6 +33,7 @@ from .rules import RULES
 def run(stations: list[Station], known: Sequence[Flag] = ()) -> list[Flag]:
     """Flags for flatline and step checks. `known` holds flags from earlier stages
     so a window they already excluded is not reported a second time."""
+    stations = [st for st in stations if st.times]
     rule = RULES["persistence"]
     flatline_runs: list[tuple] = []  # sid, channel, start, end, value, run length
     for st in stations:

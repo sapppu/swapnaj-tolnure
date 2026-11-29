@@ -22,6 +22,7 @@ from .rules import RULES
 
 
 def run(stations: list[Station], known: list = None) -> list[Flag]:
+    stations = [st for st in stations if st.times]
     rule = RULES["agreement"]
     known = list(known or ())
     ends: dict = {}

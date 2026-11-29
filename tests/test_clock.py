@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from qc import clock
+from qc import clock, working
 from qc.load import GpsFix, Station
 
 UTC = timezone.utc
@@ -81,3 +81,24 @@ def test_station_without_gps_not_flagged():
     st = station()
     st.gps = []
     assert run_rules(st) == []
+
+
+def test_revert_does_not_shift_healthy_tail():
+    # 0 h -> +6 h -> 0 h. The final healthy regime has only 33 GPS fixes, below
+    # min_samples, but it still proves where the wrong-clock window ends.
+    n_rows = 3600
+    revert_at, recover_at = 1200, 3400
+    true_times = [T0 + timedelta(minutes=10 * i) for i in range(n_rows)]
+    times = [t - timedelta(hours=6) if revert_at <= i < recover_at else t
+             for i, t in enumerate(true_times)]
+    st = Station(station_id="X", name="", lat=None, lon=None, elevation_m=None,
+                 interval_min=10, channels=["temp_c"], times=times,
+                 values={"temp_c": [1.0] * n_rows}, gps=[])
+    st.gps = [GpsFix(logger_time=times[i], kind="RMC", gps_time=true_times[i],
+                     lat=40.0, lon=-105.0, alt_m=None, valid=True, checksum_ok=True)
+              for i in range(0, n_rows, 6)]
+
+    assert clock.shifts(st) == [(revert_at, recover_at - 1, 6 * 3600)]
+    corrected = working.build([st])[0]
+    assert corrected.times[revert_at:recover_at] == true_times[revert_at:recover_at]
+    assert corrected.times[recover_at:] == times[recover_at:]

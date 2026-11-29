@@ -25,6 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "pack"
 CHECK = ROOT / "check.py"
 
+pytestmark = pytest.mark.skipif(
+    not PACK.is_dir(), reason="real data pack is absent; mutation tests need pack/"
+)
+
 
 def _read_flags(path: Path) -> list[dict]:
     with path.open(newline="", encoding="utf-8-sig") as fh:

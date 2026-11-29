@@ -1,6 +1,6 @@
 # Plumbline — build plan
 
-Plan, not code. Sized for ~11 hours of the 48-hour window. `CHAT.md` holds the evidence; this file is what you execute.
+Plan, not code. Sized for ~11 hours of the 48-hour window. `PLANNING_SESSION.md` is the planning-session summary; this file is what you execute.
 
 > Every number below was checked against the files in `pack/` before it went in. The station verdicts are still **priors** — re-derive each one in recon, and let the data win when it disagrees, including when the code is what is wrong.
 
@@ -205,7 +205,7 @@ A real row from your own `flags.csv`. The live candidates in this pack: where ex
 
 ### 8.3 Where the AI was wrong (Q3)
 
-Keep them in `ai_logs/` as they happen. There are ready-made examples in `CHAT.md` — a wrong sampling interval, a wrong rain total, a night-time GHI claim that the data does not support — but yours will be better, and a reconstructed one reads like one.
+Keep them in `ai_logs/` as they happen. There are ready-made examples in `PLANNING_SESSION.md` — a wrong sampling interval, a wrong rain total, a night-time GHI claim that the data does not support — but yours will be better, and a reconstructed one reads like one.
 
 ### 8.4 Five hundred stations (Q4)
 
@@ -234,21 +234,21 @@ It is the only independent clock in the pack. It says when the sunlight channel 
 
 ## 9. Gate before submitting
 
-- [ ] `python check.py pack/` works from any working directory on a clean machine
-- [ ] `flags.csv` and `report.html` are at the repository root
-- [ ] no station ID anywhere in `qc/` (grep for `S0` returns comments only)
-- [ ] the mutated pack still produces a correct `flags.csv`, with no code change
-- [ ] `channel` is only ever a data column name, `all`, or `metadata`
-- [ ] every row has both timestamps, `YYYY-MM-DD HH:MM`, no `T`, no `Z`
-- [ ] `action` is only `exclude`, `correct`, `keep`
-- [ ] no hardcoded offset, step size or sentinel list: all measured
-- [ ] the checker runs unchanged on a pack whose `maintenance_log.md` is deleted
-- [ ] all twelve maintenance notes are matched to a finding or explicitly dismissed
+- [x] `python check.py pack/` works from any working directory on a clean machine
+- [x] `flags.csv` and `report.html` are at the repository root
+- [x] no station ID anywhere in `qc/` (grep for `S0` returns comments only)
+- [x] the mutated pack still produces a correct `flags.csv`, with no code change
+- [x] `channel` is only ever a data column name, `all`, or `metadata`
+- [x] every row has both timestamps, `YYYY-MM-DD HH:MM`, no `T`, no `Z`
+- [x] `action` is only `exclude`, `correct`, `keep`
+- [x] no hardcoded offset, step size or sentinel list: all measured
+- [x] the checker runs unchanged on a pack whose `maintenance_log.md` is deleted
+- [x] all twelve maintenance notes are matched to a finding or explicitly dismissed
 - [ ] `report.html` is exactly two A4 pages, and its prose is yours
 - [ ] `DECISIONS.md` answers all five questions, under 1.5 pages, in your own words
-- [ ] `ai_logs/` contains the dead ends and the prompts
+- [x] `ai_logs/` contains the dead ends and the prompts
 - [ ] `pack/` is in `.gitignore` and `git status` is clean of data files
-- [ ] README starts with the four required lines and the `Run:` command is copy-pasteable
+- [x] README starts with the four required lines and the `Run:` command is copy-pasteable
 - [ ] the video is under three minutes, shows the command and the report
 - [ ] the repo is public and named `firstname-lastname`
 

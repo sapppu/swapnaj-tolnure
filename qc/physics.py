@@ -16,6 +16,8 @@ def run(stations: list[Station]) -> list[Flag]:
     """Return flags for every station."""
     flags: list[Flag] = []
     for st in stations:
+        if not st.times:
+            continue
         flags += _rh_over_limit(st)
     return flags
 

@@ -1,6 +1,6 @@
 # Recon findings
 
-Filled 2025-11-28 from the raw rows in `pack/data/*.csv`, `pack/gps/*.nmea` and `pack/stations.csv`.
+Filled 2026-11-28 from the raw rows in `pack/data/*.csv`, `pack/gps/*.nmea` and `pack/stations.csv`.
 Method: the probe scripts in `ai_logs/recon/` (recon.py overview, dig1–12 targeted digs, gps.py
 NMEA cross-check, verify.py, final.py), plus follow-up one-off probes recorded below. Recon numbers
 were computed from the raw rows; build-note and ledger numbers were computed from the corrected
@@ -52,7 +52,7 @@ independent confirmation of the −6 offset. It is corroboration only; no detect
 | 11 | 04-05 S08 "website showed the same day twice? probably the website" | **matches S08 duplicate** — the duplicate day is in the logger CSV itself, appended after 04-11; not a website artefact |
 | 12 | 04-09 S03 routine check, all good | **dismissed** — routine visit, nothing to match |
 
-11 of 12 either match a finding or are dismissed; none is left dangling.
+All 12 are accounted for: 8 match a finding and 4 are dismissed; none is left dangling.
 
 ## Where the plan was wrong (for DECISIONS.md Q3, and to keep the data honest)
 

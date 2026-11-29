@@ -222,7 +222,14 @@ def load_pack(pack: Path) -> list[Station]:
             if not data_file.is_file():
                 _warn(f"{sid}: no data file, skipped")
                 continue
-            _load_data_file(data_file, st)
+            try:
+                _load_data_file(data_file, st)
+            except PackError as exc:
+                _warn(f"{sid}: {exc}; station skipped")
+                continue
+            if not st.times:
+                _warn(f"{sid}: no data rows; station skipped")
+                continue
             if st.skipped_rows:
                 _warn(f"{sid}: {st.skipped_rows} unreadable row(s) skipped")
             gps_file = pack / "gps" / f"{sid}.nmea"

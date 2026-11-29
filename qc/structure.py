@@ -25,6 +25,7 @@ def run(stations: list[Station], known=()) -> list[Flag]:
     remaining windows are converted to corrected UTC.
     """
     limit = timedelta(minutes=RULES["structure"]["gap_min_minutes"])
+    stations = [st for st in stations if st.times]
     clocked = {f.station_id for f in known if f.issue == "clock_offset"}
     flags: list[Flag] = []
     for st in stations:
@@ -48,10 +49,10 @@ def run(stations: list[Station], known=()) -> list[Flag]:
 def _to_utc(stations: list[Station], flag: Flag) -> None:
     """Shift a logger-time window to corrected UTC for a clock-offset station."""
     st = next(s for s in stations if s.station_id == flag.station_id)
-    for lo, _hi, off_s in clock.shifts(st):
-        if flag.start >= st.times[lo]:
+    for lo, hi, off_s in clock.shifts(st):
+        if st.times[lo] <= flag.start <= st.times[hi]:
             flag.start += timedelta(seconds=off_s)
-        if flag.end >= st.times[lo]:
+        if st.times[lo] <= flag.end <= st.times[hi]:
             flag.end += timedelta(seconds=off_s)
 
 

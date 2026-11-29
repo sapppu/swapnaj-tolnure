@@ -50,6 +50,8 @@ def summary_values(stations: list[Station], flags: list[Flag]) -> dict[str, obje
     return {
         "n_stations": len(stations),
         "n_flags": len(flags),
+        "n_faults": sum(f.issue != "common_mode" for f in flags),
+        "n_weather": sum(f.issue == "common_mode" for f in flags),
         "n_exclude": sum(f.action == "exclude" for f in flags),
         "n_correct": sum(f.action == "correct" for f in flags),
         "n_keep": sum(f.action == "keep" for f in flags),
