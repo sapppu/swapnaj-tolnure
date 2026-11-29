@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring data-quality review</title>
+<style>
+  :root {
+    --ink: #202520;
+    --muted: #686b64;
+    --rule: #c8c6bd;
+    --paper: #fff;
+    --grey: #dddcd4;
+    --amber: #c18b40;
+    --red: #9c3b2e;
+    --accent: #315157;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  }
+
+  @page { size: A4; margin: 15mm 17mm 15mm; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #e9e7e0;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 9.1pt;
+    line-height: 1.34;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet {
+    width: 176mm;
+    min-height: 265mm;
+    margin: 8mm auto;
+    padding: 0;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet-body { flex: 1 1 auto; }
+  .sheet-foot {
+    flex: 0 0 auto;
+    border-top: 0.5pt solid var(--rule);
+    margin-top: 3.5mm;
+    padding-top: 1.3mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.2pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+  }
+
+  .masthead { border-top: 2.6pt solid var(--ink); padding-top: 2.4mm; }
+  .kicker {
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 6.3pt;
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 1.8mm 0 1.4mm;
+    font-size: 21.5pt;
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+  }
+  .standfirst {
+    max-width: 128mm;
+    margin: 0 0 2.5mm;
+    font-size: 9.7pt;
+    line-height: 1.28;
+  }
+  .meta {
+    border-top: 0.5pt solid var(--rule);
+    padding-top: 1.4mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.7pt;
+    letter-spacing: 0.04em;
+  }
+
+  .edit {
+    color: var(--accent);
+    font-style: italic;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.16em;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    border-top: 0.8pt solid var(--ink);
+    border-bottom: 0.5pt solid var(--rule);
+    padding: 2.1mm 0 2.2mm;
+    margin-top: 3.5mm;
+  }
+  .section-no {
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 6.2pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 1.1mm;
+  }
+  .answers h2 {
+    margin: 0 0 1.2mm;
+    font-size: 10.4pt;
+    font-weight: 400;
+    line-height: 1.16;
+  }
+  .answer {
+    margin: 0;
+    font-size: 10.3pt;
+    line-height: 1.25;
+    min-height: 8.4mm;
+  }
+  .data-line {
+    margin: 1.2mm 0 0;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.4pt;
+    line-height: 1.3;
+  }
+  .data-line strong { color: var(--ink); font-weight: 600; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8mm;
+    border-top: 0.8pt solid var(--ink);
+    padding-top: 1.6mm;
+    margin-top: 3.8mm;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 12.3pt;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 3.2mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.1pt;
+    white-space: nowrap;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 1.3mm; }
+  .swatch { width: 3.2mm; height: 2.2mm; display: inline-block; }
+  .swatch.good { background: var(--grey); }
+  .swatch.corrected { background: var(--amber); }
+  .swatch.excluded { background: var(--red); }
+
+  .section-intro {
+    margin: 1.4mm 0 1.6mm;
+    max-width: 150mm;
+    color: var(--muted);
+    font-size: 7.2pt;
+    line-height: 1.35;
+  }
+  .grids {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+  }
+  .grid-block h3 {
+    margin: 0 0 1mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.4pt;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .qgrid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-family: var(--sans);
+    font-size: 6.2pt;
+  }
+  .qgrid th {
+    padding: 0.6mm 0 1.2mm;
+    color: var(--muted);
+    font-weight: 400;
+    text-align: center;
+    border-bottom: 0.45pt solid var(--rule);
+    vertical-align: bottom;
+  }
+  .qgrid th.station { width: 31%; text-align: left; padding-right: 1.2mm; }
+  .qgrid th .wk {
+    display: block;
+    color: var(--ink);
+    font-size: 5.7pt;
+    letter-spacing: 0.12em;
+  }
+  .qgrid th .wk-date { display: block; font-size: 5.4pt; letter-spacing: 0; }
+  .qgrid td {
+    height: 3.8mm;
+    padding: 0;
+    border: 0.42mm solid var(--paper);
+  }
+  .qgrid td.station {
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 0.35pt solid #e5e3dc;
+    padding: 0.75mm 1.2mm 0.75mm 0;
+    text-align: left;
+    vertical-align: middle;
+    line-height: 1.04;
+  }
+  .qgrid .station-name { display: block; color: var(--ink); font-family: var(--serif); font-size: 6.55pt; }
+  .qgrid .station-id { display: block; color: var(--muted); font-size: 5.1pt; letter-spacing: 0.06em; }
+  .cell.good { background: var(--grey); }
+  .cell.corrected { background: var(--amber); }
+  .cell.excluded { background: var(--red); }
+  .sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+  }
+  .grid-note {
+    margin: 1.4mm 0 0;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 5.9pt;
+    line-height: 1.3;
+  }
+
+  .table-head { margin-top: 3.8mm; }
+  .station-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-family: var(--sans);
+    font-size: 6.45pt;
+    line-height: 1.2;
+  }
+  .station-table th {
+    padding: 0.9mm 1.4mm 0.9mm 0;
+    border-bottom: 0.7pt solid var(--ink);
+    color: var(--muted);
+    font-size: 5.9pt;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: bottom;
+  }
+  .station-table td {
+    padding: 0.85mm 1.4mm 0.85mm 0;
+    border-bottom: 0.35pt solid var(--rule);
+    vertical-align: top;
+  }
+  .station-table th.station { width: 24%; }
+  .station-table th.wrong { width: 35%; }
+  .station-table th.done { width: 29%; }
+  .station-table th.usable { width: 12%; text-align: right; }
+  .station-table .station-name { display: block; font-family: var(--serif); font-size: 7.4pt; line-height: 1.05; }
+  .station-table .station-id { display: block; margin-top: 0.35mm; color: var(--muted); font-size: 5.3pt; letter-spacing: 0.06em; }
+  .station-table td.usable {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 8.2pt;
+    color: var(--accent);
+  }
+  .table-note {
+    margin: 1.2mm 0 0;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 5.9pt;
+    line-height: 1.3;
+  }
+
+  /* page 2 */
+  .page-head {
+    border-top: 2.6pt solid var(--ink);
+    padding-top: 2mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8mm;
+  }
+  .page-head .kicker { font-size: 6.2pt; }
+  .page-head .page-label { color: var(--muted); font-family: var(--sans); font-size: 6.1pt; letter-spacing: 0.12em; text-transform: uppercase; }
+  .evidence { margin-top: 4.5mm; }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+    margin-top: 2.6mm;
+  }
+  figure { margin: 0; }
+  figure h3 {
+    margin: 0;
+    font-size: 9.2pt;
+    font-weight: 400;
+    line-height: 1.18;
+  }
+  figure .chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.4mm 0 0;
+    border-top: 0.4pt solid var(--rule);
+  }
+  figcaption {
+    margin-top: 1mm;
+    padding-top: 1.2mm;
+    border-top: 0.35pt solid var(--rule);
+    color: var(--muted);
+    font-size: 7pt;
+    line-height: 1.3;
+  }
+  .chart text {
+    font-family: var(--sans);
+    fill: var(--muted);
+    font-size: 6.1px;
+  }
+  .chart .unit { fill: var(--muted); font-size: 5.8px; letter-spacing: 0.04em; }
+  .chart .axis { stroke: #b9b7ae; stroke-width: 0.65; fill: none; }
+  .chart .grid { stroke: #e1dfd7; stroke-width: 0.55; }
+  .chart .tick { stroke: #b9b7ae; stroke-width: 0.55; }
+  .chart .zero { stroke: #8f9189; stroke-width: 0.65; }
+  .chart .series { fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  .chart .series.accent { stroke: var(--accent); }
+  .chart .series.muted { stroke: #7e8178; }
+  .chart .series.dash { stroke-dasharray: 2.2 2.4; }
+  .chart .shade { fill: #efeee8; }
+  .chart .annotation { fill: var(--accent); font-size: 5.8px; letter-spacing: 0.03em; }
+  .chart .direct { fill: var(--ink); font-size: 6.2px; }
+  .chart .muted-ink { fill: var(--muted); }
+  .chart .accent-text { fill: var(--accent); }
+
+  .visit {
+    margin-top: 7mm;
+    border-top: 1.3pt solid var(--ink);
+    border-bottom: 1.3pt solid var(--ink);
+    padding: 3.4mm 0 3.8mm;
+  }
+  .visit-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 10mm;
+    align-items: start;
+  }
+  .visit h2 {
+    margin: 0.6mm 0 2mm;
+    font-size: 18pt;
+    font-weight: 400;
+    line-height: 1.02;
+  }
+  .visit-lede { margin: 0; font-size: 9.3pt; line-height: 1.32; }
+  .visit-data {
+    border-left: 0.5pt solid var(--rule);
+    padding-left: 5mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.8pt;
+    line-height: 1.45;
+  }
+  .visit-data p { margin: 0 0 1.6mm; }
+  .visit-data strong { color: var(--ink); font-size: 10pt; font-weight: 500; }
+  .visit-data .big { font-family: var(--serif); font-size: 13pt; color: var(--accent); }
+
+  @media print {
+    body { background: var(--paper); }
+    .sheet { width: auto; min-height: 265mm; margin: 0; padding: 0; break-after: page; }
+    .sheet:last-of-type { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<section class="sheet" aria-label="Page 1">
+  <div class="sheet-body">
+    <header class="masthead">
+      <div class="kicker">Plumbline / spring field report</div>
+      <h1>Spring data-quality review</h1>
+      <p class="standfirst"><span class="edit">[[ EDIT: one-sentence standfirst. Say what this report is and who it is for. ]]</span></p>
+      <div class="meta">{{period_label}} &nbsp;·&nbsp; {{n_stations}} stations &nbsp;·&nbsp; {{n_flags}} findings &nbsp;·&nbsp; {{n_weeks}} weeks</div>
+    </header>
+
+    <section class="answers" aria-label="Headline answers">
+      <div>
+        <div class="section-no">01 / The spring summary</div>
+        <h2>Is the data good enough to publish?</h2>
+        <p class="answer"><span class="edit">[[ EDIT: your one-sentence answer here. Use the numbers below, not a new claim. ]]</span></p>
+        <p class="data-line"><strong>{{n_stations_usable}} of {{n_stations}}</strong> stations are at least 90% usable across the period. <strong>{{n_exclude}}</strong> findings exclude data; <strong>{{n_correct}}</strong> correct it.</p>
+      </div>
+      <div>
+        <div class="section-no">02 / The site visit</div>
+        <h2>Where should the technician go?</h2>
+        <p class="answer"><span class="edit">[[ EDIT: your one-sentence answer here. Name {{visit_name}} and say why it comes first. ]]</span></p>
+        <p class="data-line"><strong>{{visit_name}}</strong> ({{visit_id}}) is the recommended first visit: <strong>{{visit_pct}}%</strong> usable, <strong>{{visit_days_lost}} days</strong> excluded.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="grid-title">
+      <div class="section-head">
+        <div><div class="section-no">03 / Data quality by week</div><h2 id="grid-title">Where the record holds, and where it does not</h2></div>
+        <div class="legend" aria-label="Grid key"><span><i class="swatch good"></i>good</span><span><i class="swatch corrected"></i>corrected</span><span><i class="swatch excluded"></i>excluded</span></div>
+      </div>
+      <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining how to read the grid. Each square is one station-week; the colour is the worst action in that week. ]]</span></p>
+      <div class="grids">
+        <div class="grid-block">
+          <h3>Heat &amp; moisture</h3>
+          <table class="qgrid">
+            <thead><tr><th class="station" scope="col">Station</th>{{week_headers}}</tr></thead>
+            <tbody>{{grid_heat_rows}}</tbody>
+          </table>
+        </div>
+        <div class="grid-block">
+          <h3>Wind, rain &amp; light</h3>
+          <table class="qgrid">
+            <thead><tr><th class="station" scope="col">Station</th>{{week_headers}}</tr></thead>
+            <tbody>{{grid_weather_rows}}</tbody>
+          </table>
+        </div>
+      </div>
+      <p class="grid-note">Weeks run from the first data day; the dates are shown under each W number. Grey means no correction or exclusion, amber means corrected data, red means data excluded.</p>
+    </section>
+
+    <section class="table-head" aria-labelledby="table-title">
+      <div class="section-head">
+        <div><div class="section-no">04 / Station by station</div><h2 id="table-title">What was wrong, what was done, what is left</h2></div>
+      </div>
+      <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining that usable share is time not excluded; corrections are counted as usable. ]]</span></p>
+      <table class="station-table">
+        <thead><tr><th class="station" scope="col">Station</th><th class="wrong" scope="col">What was wrong</th><th class="done" scope="col">What was done</th><th class="usable" scope="col">Usable</th></tr></thead>
+        <tbody>{{station_rows}}</tbody>
+      </table>
+      <p class="table-note">Usable is the share of the period not covered by an exclusion or a data gap, across all channels. A correction is treated as usable. Percentages are rounded.</p>
+    </section>
+  </div>
+  <footer class="sheet-foot"><span>Plumbline · spring 2025</span><span>Page 1 of 2</span></footer>
+</section>
+
+<section class="sheet" aria-label="Page 2">
+  <div class="sheet-body">
+    <header class="page-head">
+      <div class="kicker">Plumbline / evidence and recommendation</div>
+      <div class="page-label">Page 2 of 2</div>
+    </header>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="section-head">
+        <div><div class="section-no">05 / Evidence</div><h2 id="evidence-title">Two signals behind the visit</h2></div>
+      </div>
+      <div class="evidence-grid">
+        <figure>
+          <h3>Rain, day by day</h3>
+          {{chart_rain}}
+          <figcaption><span class="edit">[[ EDIT: caption stating the conclusion. {{visit_name}}’s gauge was blocked; the late burst is real rain caught after clearing. ]]</span></figcaption>
+        </figure>
+        <figure>
+          <h3>Temperature, day and night</h3>
+          {{chart_temp}}
+          <figcaption><span class="edit">[[ EDIT: caption stating the conclusion. {{visit_name}} runs warm in daylight after the diagnosed onset while nights stay near the network. ]]</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="visit" aria-labelledby="visit-title">
+      <div class="section-no">06 / Recommendation</div>
+      <div class="visit-grid">
+        <div>
+          <h2 id="visit-title">Visit {{visit_name}} first</h2>
+          <p class="visit-lede"><span class="edit">[[ EDIT: your recommendation in a short paragraph. Why this station, what the technician should touch first, and what would change your mind. Use the numbers on the right. ]]</span></p>
+        </div>
+        <div class="visit-data">
+          <p><span class="big">{{visit_pct}}%</span><br>of the period usable</p>
+          <p><strong>{{visit_days_lost}} days</strong><br>excluded from the summary</p>
+          <p><strong>{{visit_faults}}</strong><br>separate issues to check</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="sheet-foot"><span>Plumbline · spring 2025</span><span>Page 2 of 2</span></footer>
+</section>
+
+</body>
+</html>

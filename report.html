@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring data-quality review</title>
+<style>
+  :root {
+    --ink: #202520;
+    --muted: #686b64;
+    --rule: #c8c6bd;
+    --paper: #fff;
+    --grey: #dddcd4;
+    --amber: #c18b40;
+    --red: #9c3b2e;
+    --accent: #315157;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  }
+
+  @page { size: A4; margin: 15mm 17mm 15mm; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #e9e7e0;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 9.1pt;
+    line-height: 1.34;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet {
+    width: 176mm;
+    min-height: 265mm;
+    margin: 8mm auto;
+    padding: 0;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet-body { flex: 1 1 auto; }
+  .sheet-foot {
+    flex: 0 0 auto;
+    border-top: 0.5pt solid var(--rule);
+    margin-top: 3.5mm;
+    padding-top: 1.3mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.2pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+  }
+
+  .masthead { border-top: 2.6pt solid var(--ink); padding-top: 2.4mm; }
+  .kicker {
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 6.3pt;
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 1.8mm 0 1.4mm;
+    font-size: 21.5pt;
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+  }
+  .standfirst {
+    max-width: 128mm;
+    margin: 0 0 2.5mm;
+    font-size: 9.7pt;
+    line-height: 1.28;
+  }
+  .meta {
+    border-top: 0.5pt solid var(--rule);
+    padding-top: 1.4mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.7pt;
+    letter-spacing: 0.04em;
+  }
+
+  .edit {
+    color: var(--accent);
+    font-style: italic;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.16em;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    border-top: 0.8pt solid var(--ink);
+    border-bottom: 0.5pt solid var(--rule);
+    padding: 2.1mm 0 2.2mm;
+    margin-top: 3.5mm;
+  }
+  .section-no {
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 6.2pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 1.1mm;
+  }
+  .answers h2 {
+    margin: 0 0 1.2mm;
+    font-size: 10.4pt;
+    font-weight: 400;
+    line-height: 1.16;
+  }
+  .answer {
+    margin: 0;
+    font-size: 10.3pt;
+    line-height: 1.25;
+    min-height: 8.4mm;
+  }
+  .data-line {
+    margin: 1.2mm 0 0;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.4pt;
+    line-height: 1.3;
+  }
+  .data-line strong { color: var(--ink); font-weight: 600; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8mm;
+    border-top: 0.8pt solid var(--ink);
+    padding-top: 1.6mm;
+    margin-top: 3.8mm;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 12.3pt;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 3.2mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.1pt;
+    white-space: nowrap;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 1.3mm; }
+  .swatch { width: 3.2mm; height: 2.2mm; display: inline-block; }
+  .swatch.good { background: var(--grey); }
+  .swatch.corrected { background: var(--amber); }
+  .swatch.excluded { background: var(--red); }
+
+  .section-intro {
+    margin: 1.4mm 0 1.6mm;
+    max-width: 150mm;
+    color: var(--muted);
+    font-size: 7.2pt;
+    line-height: 1.35;
+  }
+  .grids {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+  }
+  .grid-block h3 {
+    margin: 0 0 1mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.4pt;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .qgrid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-family: var(--sans);
+    font-size: 6.2pt;
+  }
+  .qgrid th {
+    padding: 0.6mm 0 1.2mm;
+    color: var(--muted);
+    font-weight: 400;
+    text-align: center;
+    border-bottom: 0.45pt solid var(--rule);
+    vertical-align: bottom;
+  }
+  .qgrid th.station { width: 31%; text-align: left; padding-right: 1.2mm; }
+  .qgrid th .wk {
+    display: block;
+    color: var(--ink);
+    font-size: 5.7pt;
+    letter-spacing: 0.12em;
+  }
+  .qgrid th .wk-date { display: block; font-size: 5.4pt; letter-spacing: 0; }
+  .qgrid td {
+    height: 3.8mm;
+    padding: 0;
+    border: 0.42mm solid var(--paper);
+  }
+  .qgrid td.station {
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 0.35pt solid #e5e3dc;
+    padding: 0.75mm 1.2mm 0.75mm 0;
+    text-align: left;
+    vertical-align: middle;
+    line-height: 1.04;
+  }
+  .qgrid .station-name { display: block; color: var(--ink); font-family: var(--serif); font-size: 6.55pt; }
+  .qgrid .station-id { display: block; color: var(--muted); font-size: 5.1pt; letter-spacing: 0.06em; }
+  .cell.good { background: var(--grey); }
+  .cell.corrected { background: var(--amber); }
+  .cell.excluded { background: var(--red); }
+  .sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+  }
+  .grid-note {
+    margin: 1.4mm 0 0;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 5.9pt;
+    line-height: 1.3;
+  }
+
+  .table-head { margin-top: 3.8mm; }
+  .station-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-family: var(--sans);
+    font-size: 6.45pt;
+    line-height: 1.2;
+  }
+  .station-table th {
+    padding: 0.9mm 1.4mm 0.9mm 0;
+    border-bottom: 0.7pt solid var(--ink);
+    color: var(--muted);
+    font-size: 5.9pt;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: bottom;
+  }
+  .station-table td {
+    padding: 0.85mm 1.4mm 0.85mm 0;
+    border-bottom: 0.35pt solid var(--rule);
+    vertical-align: top;
+  }
+  .station-table th.station { width: 24%; }
+  .station-table th.wrong { width: 35%; }
+  .station-table th.done { width: 29%; }
+  .station-table th.usable { width: 12%; text-align: right; }
+  .station-table .station-name { display: block; font-family: var(--serif); font-size: 7.4pt; line-height: 1.05; }
+  .station-table .station-id { display: block; margin-top: 0.35mm; color: var(--muted); font-size: 5.3pt; letter-spacing: 0.06em; }
+  .station-table td.usable {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 8.2pt;
+    color: var(--accent);
+  }
+  .table-note {
+    margin: 1.2mm 0 0;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 5.9pt;
+    line-height: 1.3;
+  }
+
+  /* page 2 */
+  .page-head {
+    border-top: 2.6pt solid var(--ink);
+    padding-top: 2mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8mm;
+  }
+  .page-head .kicker { font-size: 6.2pt; }
+  .page-head .page-label { color: var(--muted); font-family: var(--sans); font-size: 6.1pt; letter-spacing: 0.12em; text-transform: uppercase; }
+  .evidence { margin-top: 4.5mm; }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+    margin-top: 2.6mm;
+  }
+  figure { margin: 0; }
+  figure h3 {
+    margin: 0;
+    font-size: 9.2pt;
+    font-weight: 400;
+    line-height: 1.18;
+  }
+  figure .chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.4mm 0 0;
+    border-top: 0.4pt solid var(--rule);
+  }
+  figcaption {
+    margin-top: 1mm;
+    padding-top: 1.2mm;
+    border-top: 0.35pt solid var(--rule);
+    color: var(--muted);
+    font-size: 7pt;
+    line-height: 1.3;
+  }
+  .chart text {
+    font-family: var(--sans);
+    fill: var(--muted);
+    font-size: 6.1px;
+  }
+  .chart .unit { fill: var(--muted); font-size: 5.8px; letter-spacing: 0.04em; }
+  .chart .axis { stroke: #b9b7ae; stroke-width: 0.65; fill: none; }
+  .chart .grid { stroke: #e1dfd7; stroke-width: 0.55; }
+  .chart .tick { stroke: #b9b7ae; stroke-width: 0.55; }
+  .chart .zero { stroke: #8f9189; stroke-width: 0.65; }
+  .chart .series { fill: none; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  .chart .series.accent { stroke: var(--accent); }
+  .chart .series.muted { stroke: #7e8178; }
+  .chart .series.dash { stroke-dasharray: 2.2 2.4; }
+  .chart .shade { fill: #efeee8; }
+  .chart .annotation { fill: var(--accent); font-size: 5.8px; letter-spacing: 0.03em; }
+  .chart .direct { fill: var(--ink); font-size: 6.2px; }
+  .chart .muted-ink { fill: var(--muted); }
+  .chart .accent-text { fill: var(--accent); }
+
+  .visit {
+    margin-top: 7mm;
+    border-top: 1.3pt solid var(--ink);
+    border-bottom: 1.3pt solid var(--ink);
+    padding: 3.4mm 0 3.8mm;
+  }
+  .visit-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 10mm;
+    align-items: start;
+  }
+  .visit h2 {
+    margin: 0.6mm 0 2mm;
+    font-size: 18pt;
+    font-weight: 400;
+    line-height: 1.02;
+  }
+  .visit-lede { margin: 0; font-size: 9.3pt; line-height: 1.32; }
+  .visit-data {
+    border-left: 0.5pt solid var(--rule);
+    padding-left: 5mm;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 6.8pt;
+    line-height: 1.45;
+  }
+  .visit-data p { margin: 0 0 1.6mm; }
+  .visit-data strong { color: var(--ink); font-size: 10pt; font-weight: 500; }
+  .visit-data .big { font-family: var(--serif); font-size: 13pt; color: var(--accent); }
+
+  @media print {
+    body { background: var(--paper); }
+    .sheet { width: auto; min-height: 265mm; margin: 0; padding: 0; break-after: page; }
+    .sheet:last-of-type { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<section class="sheet" aria-label="Page 1">
+  <div class="sheet-body">
+    <header class="masthead">
+      <div class="kicker">Plumbline / spring field report</div>
+      <h1>Spring data-quality review</h1>
+      <p class="standfirst"><span class="edit">[[ EDIT: one-sentence standfirst. Say what this report is and who it is for. ]]</span></p>
+      <div class="meta">1 March – 11 April 2025 &nbsp;·&nbsp; 8 stations &nbsp;·&nbsp; 30 findings &nbsp;·&nbsp; 6 weeks</div>
+    </header>
+
+    <section class="answers" aria-label="Headline answers">
+      <div>
+        <div class="section-no">01 / The spring summary</div>
+        <h2>Is the data good enough to publish?</h2>
+        <p class="answer"><span class="edit">[[ EDIT: your one-sentence answer here. Use the numbers below, not a new claim. ]]</span></p>
+        <p class="data-line"><strong>7 of 8</strong> stations are at least 90% usable across the period. <strong>5</strong> findings exclude data; <strong>11</strong> correct it.</p>
+      </div>
+      <div>
+        <div class="section-no">02 / The site visit</div>
+        <h2>Where should the technician go?</h2>
+        <p class="answer"><span class="edit">[[ EDIT: your one-sentence answer here. Name Foothills Community Garden and say why it comes first. ]]</span></p>
+        <p class="data-line"><strong>Foothills Community Garden</strong> (S04) is the recommended first visit: <strong>40%</strong> usable, <strong>25 days</strong> excluded.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="grid-title">
+      <div class="section-head">
+        <div><div class="section-no">03 / Data quality by week</div><h2 id="grid-title">Where the record holds, and where it does not</h2></div>
+        <div class="legend" aria-label="Grid key"><span><i class="swatch good"></i>good</span><span><i class="swatch corrected"></i>corrected</span><span><i class="swatch excluded"></i>excluded</span></div>
+      </div>
+      <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining how to read the grid. Each square is one station-week; the colour is the worst action in that week. ]]</span></p>
+      <div class="grids">
+        <div class="grid-block">
+          <h3>Heat &amp; moisture</h3>
+          <table class="qgrid">
+            <thead><tr><th class="station" scope="col">Station</th><th scope="col"><span class="wk">W1</span><span class="wk-date">1–7 Mar</span></th><th scope="col"><span class="wk">W2</span><span class="wk-date">8–14 Mar</span></th><th scope="col"><span class="wk">W3</span><span class="wk-date">15–21 Mar</span></th><th scope="col"><span class="wk">W4</span><span class="wk-date">22–28 Mar</span></th><th scope="col"><span class="wk">W5</span><span class="wk-date">29 Mar–4 Apr</span></th><th scope="col"><span class="wk">W6</span><span class="wk-date">5–11 Apr</span></th></tr></thead>
+            <tbody><tr><th scope="row" class="station"><span class="station-name">Saddle Ridge Hut</span><span class="station-id">S01</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">North Mesa School</span><span class="station-id">S02</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Valley Library</span><span class="station-id">S03</span></th><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Foothills Community Garden</span><span class="station-id">S04</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell excluded"><span class="sr">excluded</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Eastside Rec Centre</span><span class="station-id">S05</span></th><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">South Hills Fire Station</span><span class="station-id">S06</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Riverbend Farm</span><span class="station-id">S07</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr></tbody>
+          </table>
+        </div>
+        <div class="grid-block">
+          <h3>Wind, rain &amp; light</h3>
+          <table class="qgrid">
+            <thead><tr><th class="station" scope="col">Station</th><th scope="col"><span class="wk">W1</span><span class="wk-date">1–7 Mar</span></th><th scope="col"><span class="wk">W2</span><span class="wk-date">8–14 Mar</span></th><th scope="col"><span class="wk">W3</span><span class="wk-date">15–21 Mar</span></th><th scope="col"><span class="wk">W4</span><span class="wk-date">22–28 Mar</span></th><th scope="col"><span class="wk">W5</span><span class="wk-date">29 Mar–4 Apr</span></th><th scope="col"><span class="wk">W6</span><span class="wk-date">5–11 Apr</span></th></tr></thead>
+            <tbody><tr><th scope="row" class="station"><span class="station-name">Saddle Ridge Hut</span><span class="station-id">S01</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">North Mesa School</span><span class="station-id">S02</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Valley Library</span><span class="station-id">S03</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Foothills Community Garden</span><span class="station-id">S04</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Eastside Rec Centre</span><span class="station-id">S05</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">South Hills Fire Station</span><span class="station-id">S06</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Riverbend Farm</span><span class="station-id">S07</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="grid-note">Weeks run from the first data day; the dates are shown under each W number. Grey means no correction or exclusion, amber means corrected data, red means data excluded.</p>
+    </section>
+
+    <section class="table-head" aria-labelledby="table-title">
+      <div class="section-head">
+        <div><div class="section-no">04 / Station by station</div><h2 id="table-title">What was wrong, what was done, what is left</h2></div>
+      </div>
+      <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining that usable share is time not excluded; corrections are counted as usable. ]]</span></p>
+      <table class="station-table">
+        <thead><tr><th class="station" scope="col">Station</th><th class="wrong" scope="col">What was wrong</th><th class="done" scope="col">What was done</th><th class="usable" scope="col">Usable</th></tr></thead>
+        <tbody><tr><th scope="row" class="station"><span class="station-name">Saddle Ridge Hut</span><span class="station-id">S01</span></th><td>No data-quality faults found</td><td>Left unchanged</td><td class="usable">100%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">North Mesa School</span><span class="station-id">S02</span></th><td>pressure shifted abruptly.</td><td>Corrected the affected readings.</td><td class="usable">100%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Valley Library</span><span class="station-id">S03</span></th><td>4 isolated temperature spikes; temperature stuck for 3.3 days.</td><td>Excluded the affected period; removed the bad rows.</td><td class="usable">92%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Foothills Community Garden</span><span class="station-id">S04</span></th><td>temperature rises with sunlight; rain gauge blocked for 10.4 days.</td><td>Excluded the affected period.</td><td class="usable">40%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Eastside Rec Centre</span><span class="station-id">S05</span></th><td>humidity outside its valid range; location record mismatch.</td><td>Excluded the affected period; flagged the location record for a survey.</td><td class="usable">92%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">South Hills Fire Station</span><span class="station-id">S06</span></th><td>duplicate rows; rows out of order; clock shifted by six hours.</td><td>Corrected the affected readings; removed the bad rows; sorted the file.</td><td class="usable">100%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Riverbend Farm</span><span class="station-id">S07</span></th><td>wind readings too low.</td><td>Corrected the affected readings.</td><td class="usable">100%</td></tr>
+<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td>1.5 days data gap; rain stuck for 3 hours; duplicate rows; rows out of order.</td><td>Excluded the affected period; removed the bad rows; sorted the file; left the gap as missing.</td><td class="usable">96%</td></tr></tbody>
+      </table>
+      <p class="table-note">Usable is the share of the period not covered by an exclusion or a data gap, across all channels. A correction is treated as usable. Percentages are rounded.</p>
+    </section>
+  </div>
+  <footer class="sheet-foot"><span>Plumbline · spring 2025</span><span>Page 1 of 2</span></footer>
+</section>
+
+<section class="sheet" aria-label="Page 2">
+  <div class="sheet-body">
+    <header class="page-head">
+      <div class="kicker">Plumbline / evidence and recommendation</div>
+      <div class="page-label">Page 2 of 2</div>
+    </header>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="section-head">
+        <div><div class="section-no">05 / Evidence</div><h2 id="evidence-title">Two signals behind the visit</h2></div>
+      </div>
+      <div class="evidence-grid">
+        <figure>
+          <h3>Rain, day by day</h3>
+          <svg class="chart" viewBox="0 0 330 190" role="img" aria-labelledby="chart-title-debf1a5319"><title id="chart-title-debf1a5319">Cumulative rain, S04 versus peers</title><desc>Daily cumulative rain; station is the solid line, peer median the dotted line.</desc><rect class="shade" x="148.0" y="18" width="53.7" height="150"/><text x="174.9" y="27" text-anchor="middle" class="annotation">blocked</text><line class="axis" x1="30" y1="168" x2="250" y2="168"/><line class="axis" x1="30" y1="18" x2="30" y2="168"/><text x="26" y="14" text-anchor="end" class="unit">mm</text><text x="26" y="170.0" text-anchor="end">0</text><line class="grid" x1="30" y1="93.0" x2="250" y2="93.0"/><text x="26" y="95.0" text-anchor="end">30</text><text x="26" y="20.0" text-anchor="end">60</text><path class="series muted dash" d="M30.0,168.0 L35.4,168.0 L40.7,168.0 L46.1,152.0 L51.5,152.0 L56.8,144.5 L62.2,137.5 L67.6,137.5 L72.9,137.5 L78.3,137.5 L83.7,137.5 L89.0,137.5 L94.4,137.5 L99.8,127.5 L105.1,127.5 L110.5,127.5 L115.9,127.5 L121.2,126.5 L126.6,124.0 L132.0,124.0 L137.3,124.0 L142.7,124.0 L148.0,124.0 L153.4,124.0 L158.8,124.0 L164.1,124.0 L169.5,124.0 L174.9,124.0 L180.2,78.0 L185.6,51.0 L191.0,47.5 L196.3,43.5 L201.7,41.5 L207.1,40.0 L212.4,34.5 L217.8,32.5 L223.2,32.5 L228.5,32.5 L233.9,32.5 L239.3,32.5 L244.6,32.5 L250.0,32.5"/><path class="series accent" d="M30.0,168.0 L35.4,168.0 L40.7,168.0 L46.1,161.5 L51.5,160.0 L56.8,159.5 L62.2,149.5 L67.6,148.0 L72.9,148.0 L78.3,148.0 L83.7,148.0 L89.0,148.0 L94.4,148.0 L99.8,128.0 L105.1,128.0 L110.5,128.0 L115.9,128.0 L121.2,126.0 L126.6,115.5 L132.0,115.5 L137.3,115.5 L142.7,115.5 L148.0,115.0 L153.4,115.0 L158.8,115.0 L164.1,115.0 L169.5,115.0 L174.9,115.0 L180.2,115.0 L185.6,115.0 L191.0,115.0 L196.3,115.0 L201.7,30.5 L207.1,29.5 L212.4,23.5 L217.8,18.5 L223.2,18.5 L228.5,18.5 L233.9,18.5 L239.3,18.5 L244.6,18.5 L250.0,18.5"/><line class="tick" x1="30.0" y1="168" x2="30.0" y2="171"/><text x="30.0" y="180" text-anchor="middle">1 Mar</text><line class="tick" x1="67.6" y1="168" x2="67.6" y2="171"/><text x="67.6" y="180" text-anchor="middle">8 Mar</text><line class="tick" x1="105.1" y1="168" x2="105.1" y2="171"/><text x="105.1" y="180" text-anchor="middle">15 Mar</text><line class="tick" x1="142.7" y1="168" x2="142.7" y2="171"/><text x="142.7" y="180" text-anchor="middle">22 Mar</text><line class="tick" x1="180.2" y1="168" x2="180.2" y2="171"/><text x="180.2" y="180" text-anchor="middle">29 Mar</text><line class="tick" x1="217.8" y1="168" x2="217.8" y2="171"/><text x="217.8" y="180" text-anchor="middle">5 Apr</text><text x="257" y="20.5" class="direct">S04 60 mm</text><text x="257" y="34.5" class="direct muted-ink">peers 54 mm</text></svg>
+          <figcaption><span class="edit">[[ EDIT: caption stating the conclusion. Foothills Community Garden’s gauge was blocked; the late burst is real rain caught after clearing. ]]</span></figcaption>
+        </figure>
+        <figure>
+          <h3>Temperature, day and night</h3>
+          <svg class="chart" viewBox="0 0 330 190" role="img" aria-labelledby="chart-title-49fa9d2ae4"><title id="chart-title-49fa9d2ae4">Daily temperature difference, S04</title><desc>Daily mean temperature minus the peer median, split by daylight and night; shaded after the diagnosed onset.</desc><rect class="shade" x="121.2" y="18" width="128.8" height="150"/><text x="125.2" y="27" class="annotation">bias begins</text><line class="axis" x1="30" y1="168" x2="250" y2="168"/><line class="axis" x1="30" y1="18" x2="30" y2="168"/><text x="26" y="14" text-anchor="end" class="unit">°C</text><text x="26" y="170.0" text-anchor="end">-5</text><line class="grid" x1="30" y1="93.0" x2="250" y2="93.0"/><text x="26" y="95.0" text-anchor="end">0</text><text x="26" y="20.0" text-anchor="end">5</text><line class="zero" x1="30" y1="93.0" x2="250" y2="93.0"/><path class="series muted" d="M30.0,109.2 L35.4,72.0 L40.7,97.7 L46.1,102.1 L51.5,84.3 L56.8,100.4 L62.2,93.1 L67.6,90.4 L72.9,71.3 L78.3,76.6 L83.7,102.5 L89.0,91.5 L94.4,80.2 L99.8,92.1 L105.1,99.2 L110.5,79.2 L115.9,62.5 L121.2,80.8 L126.6,118.3 L132.0,85.0 L137.3,108.8 L142.7,102.4 L148.0,78.0 L153.4,93.0 L158.8,54.0 L164.1,71.4 L169.5,53.5 L174.9,96.2 L180.2,85.9 L185.6,97.3 L191.0,98.6 L196.3,101.5 L201.7,98.8 L207.1,99.7 L212.4,104.7 L217.8,106.1 L223.2,119.4 L228.5,99.6 L233.9,96.7 L239.3,112.5 L244.6,95.2 L250.0,70.3"/><path class="series accent" d="M30.0,79.4 L35.4,95.1 L40.7,87.9 L46.1,114.1 L51.5,86.9 L56.8,97.8 L62.2,116.1 L67.6,88.3 L72.9,65.4 L78.3,92.7 L83.7,79.1 L89.0,94.8 L94.4,94.8 L99.8,108.6 L105.1,96.3 L110.5,75.5 L115.9,78.1 L121.2,93.8 L126.6,98.8 L132.0,83.0 L137.3,78.0 L142.7,73.5 L148.0,86.2 L153.4,85.8 L158.8,76.5 L164.1,74.2 L169.5,80.0 L174.9,77.0 L180.2,80.0 L185.6,78.3 L191.0,75.4 L196.3,73.6 L201.7,86.7 L207.1,89.0 L212.4,89.4 L217.8,87.3 L223.2,71.6 L228.5,59.2 L233.9,58.4 L239.3,51.1 L244.6,48.8 L250.0,21.7"/><line class="tick" x1="30.0" y1="168" x2="30.0" y2="171"/><text x="30.0" y="180" text-anchor="middle">1 Mar</text><line class="tick" x1="67.6" y1="168" x2="67.6" y2="171"/><text x="67.6" y="180" text-anchor="middle">8 Mar</text><line class="tick" x1="105.1" y1="168" x2="105.1" y2="171"/><text x="105.1" y="180" text-anchor="middle">15 Mar</text><line class="tick" x1="142.7" y1="168" x2="142.7" y2="171"/><text x="142.7" y="180" text-anchor="middle">22 Mar</text><line class="tick" x1="180.2" y1="168" x2="180.2" y2="171"/><text x="180.2" y="180" text-anchor="middle">29 Mar</text><line class="tick" x1="217.8" y1="168" x2="217.8" y2="171"/><text x="217.8" y="180" text-anchor="middle">5 Apr</text><text x="257" y="23.7" class="direct accent">Day +4.8</text><text x="257" y="72.3" class="direct muted-ink">Night +1.5</text></svg>
+          <figcaption><span class="edit">[[ EDIT: caption stating the conclusion. Foothills Community Garden runs warm in daylight after the diagnosed onset while nights stay near the network. ]]</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="visit" aria-labelledby="visit-title">
+      <div class="section-no">06 / Recommendation</div>
+      <div class="visit-grid">
+        <div>
+          <h2 id="visit-title">Visit Foothills Community Garden first</h2>
+          <p class="visit-lede"><span class="edit">[[ EDIT: your recommendation in a short paragraph. Why this station, what the technician should touch first, and what would change your mind. Use the numbers on the right. ]]</span></p>
+        </div>
+        <div class="visit-data">
+          <p><span class="big">40%</span><br>of the period usable</p>
+          <p><strong>25 days</strong><br>excluded from the summary</p>
+          <p><strong>2</strong><br>separate issues to check</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="sheet-foot"><span>Plumbline · spring 2025</span><span>Page 2 of 2</span></footer>
+</section>
+
+</body>
+</html>
