@@ -6,6 +6,7 @@
 <title>Spring data-quality review</title>
 <style>
   :root {
+    color-scheme: light;
     --ink: #202520;
     --muted: #686b64;
     --rule: #c8c6bd;
@@ -18,10 +19,14 @@
     --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   }
 
-  @page { size: A4; margin: 15mm 17mm 15mm; }
+  @page { size: A4; margin: 10mm 17mm 10mm; }
 
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+    background: #e9e7e0;
+  }
   body {
     margin: 0;
     background: #e9e7e0;
@@ -33,14 +38,28 @@
     print-color-adjust: exact;
   }
 
+  .pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8mm;
+    width: 100%;
+    padding: 8mm 12mm;
+    overflow-x: auto;
+  }
+
   .sheet {
-    width: 176mm;
-    min-height: 265mm;
-    margin: 8mm auto;
-    padding: 0;
+    flex: 0 0 auto;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 15mm 17mm;
     background: var(--paper);
     display: flex;
     flex-direction: column;
+    box-shadow:
+      0 0 0 0.5px rgba(32, 37, 32, 0.18),
+      0 2mm 6mm rgba(32, 37, 32, 0.10);
   }
 
   .sheet-body { flex: 1 1 auto; }
@@ -200,6 +219,7 @@
     text-align: center;
     border-bottom: 0.45pt solid var(--rule);
     vertical-align: bottom;
+    white-space: nowrap;
   }
   .qgrid th.station { width: 31%; text-align: left; padding-right: 1.2mm; }
   .qgrid th .wk {
@@ -380,14 +400,57 @@
   .visit-data strong { color: var(--ink); font-size: 10pt; font-weight: 500; }
   .visit-data .big { font-family: var(--serif); font-size: 13pt; color: var(--accent); }
 
+  @media screen and (max-width: 900px) {
+    .pages { align-items: flex-start; }
+  }
+
   @media print {
-    body { background: var(--paper); }
-    .sheet { width: auto; min-height: 265mm; margin: 0; padding: 0; break-after: page; }
+    html, body { background: var(--paper); }
+    .pages {
+      display: block;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      gap: 0;
+    }
+    .sheet {
+      width: auto;
+      min-height: 265mm;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+      break-after: page;
+    }
     .sheet:last-of-type { break-after: auto; }
+
+    .qgrid, .station-table { font-size: 8pt; }
+    .qgrid th, .qgrid th .wk, .qgrid th .wk-date,
+    .qgrid .station-name, .qgrid .station-id,
+    .station-table th, .station-table .station-name, .station-table .station-id {
+      font-size: 8pt;
+    }
+    .qgrid th .wk { letter-spacing: 0.04em; }
+    .qgrid td { height: 2.7mm; }
+    .qgrid td.station { padding: 0.25mm 1.2mm 0.25mm 0; line-height: 0.94; }
+    .station-table { line-height: 1.02; }
+    .station-table th { padding: 0.4mm 1.2mm 0.4mm 0; }
+    .station-table td { padding: 0.4mm 1.2mm 0.4mm 0; }
+
+    .legend, figcaption, .grid-note, .table-note { font-size: 7pt; }
+    .chart text, .chart .unit, .chart .annotation, .chart .direct { font-size: 7pt; }
+
+    .answers { margin-top: 1.8mm; padding: 1.2mm 0 1.3mm; }
+    .section-head { margin-top: 2.2mm; padding-top: 1mm; }
+    .section-intro { margin: 0.8mm 0 1mm; line-height: 1.18; }
+    .grid-note, .table-note { margin-top: 0.8mm; line-height: 1.15; }
+    .table-head { margin-top: 2.2mm; }
   }
 </style>
 </head>
 <body>
+
+<div class="pages">
 
 <section class="sheet" aria-label="Page 1">
   <div class="sheet-body">
@@ -423,7 +486,7 @@
         <div class="grid-block">
           <h3>Heat &amp; moisture</h3>
           <table class="qgrid">
-            <thead><tr><th class="station" scope="col">Station</th><th scope="col"><span class="wk">W1</span><span class="wk-date">1–7 Mar</span></th><th scope="col"><span class="wk">W2</span><span class="wk-date">8–14 Mar</span></th><th scope="col"><span class="wk">W3</span><span class="wk-date">15–21 Mar</span></th><th scope="col"><span class="wk">W4</span><span class="wk-date">22–28 Mar</span></th><th scope="col"><span class="wk">W5</span><span class="wk-date">29 Mar–4 Apr</span></th><th scope="col"><span class="wk">W6</span><span class="wk-date">5–11 Apr</span></th></tr></thead>
+            <thead><tr><th class="station" scope="col">Station</th><th scope="col"><span class="wk">1 Mar</span></th><th scope="col"><span class="wk">8 Mar</span></th><th scope="col"><span class="wk">15 Mar</span></th><th scope="col"><span class="wk">22 Mar</span></th><th scope="col"><span class="wk">29 Mar</span></th><th scope="col"><span class="wk">5 Apr</span></th></tr></thead>
             <tbody><tr><th scope="row" class="station"><span class="station-name">Saddle Ridge Hut</span><span class="station-id">S01</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">North Mesa School</span><span class="station-id">S02</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">Valley Library</span><span class="station-id">S03</span></th><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
@@ -437,7 +500,7 @@
         <div class="grid-block">
           <h3>Wind, rain &amp; light</h3>
           <table class="qgrid">
-            <thead><tr><th class="station" scope="col">Station</th><th scope="col"><span class="wk">W1</span><span class="wk-date">1–7 Mar</span></th><th scope="col"><span class="wk">W2</span><span class="wk-date">8–14 Mar</span></th><th scope="col"><span class="wk">W3</span><span class="wk-date">15–21 Mar</span></th><th scope="col"><span class="wk">W4</span><span class="wk-date">22–28 Mar</span></th><th scope="col"><span class="wk">W5</span><span class="wk-date">29 Mar–4 Apr</span></th><th scope="col"><span class="wk">W6</span><span class="wk-date">5–11 Apr</span></th></tr></thead>
+            <thead><tr><th class="station" scope="col">Station</th><th scope="col"><span class="wk">1 Mar</span></th><th scope="col"><span class="wk">8 Mar</span></th><th scope="col"><span class="wk">15 Mar</span></th><th scope="col"><span class="wk">22 Mar</span></th><th scope="col"><span class="wk">29 Mar</span></th><th scope="col"><span class="wk">5 Apr</span></th></tr></thead>
             <tbody><tr><th scope="row" class="station"><span class="station-name">Saddle Ridge Hut</span><span class="station-id">S01</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">North Mesa School</span><span class="station-id">S02</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">Valley Library</span><span class="station-id">S03</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
@@ -516,6 +579,8 @@
   </div>
   <footer class="sheet-foot"><span>Plumbline · spring 2025</span><span>Page 2 of 2</span></footer>
 </section>
+
+</div>
 
 </body>
 </html>

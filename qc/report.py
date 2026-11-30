@@ -83,13 +83,10 @@ def _report_period(work: list[Station]) -> tuple[date, date, list[tuple[date, da
 
 
 def _week_headers(weeks: list[tuple[date, date]]) -> str:
-    out = []
-    for i, (a, b) in enumerate(weeks, 1):
-        out.append(
-            f'<th scope="col"><span class="wk">W{i}</span>'
-            f'<span class="wk-date">{_date_range(a, b)}</span></th>'
-        )
-    return "".join(out)
+    return "".join(
+        f'<th scope="col"><span class="wk">{a.day} {a:%b}</span></th>'
+        for a, _ in weeks
+    )
 
 
 def _date_range(a: date, b: date) -> str:
