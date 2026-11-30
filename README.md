@@ -1,6 +1,6 @@
 Swapnaj Tolnure
 swapnajtolnure123@gmail.com
-Video: <paste the unlisted YouTube/Drive link here before submitting>
+Video: https://drive.google.com/file/d/1uJSl6HKks5qJoJAjwJREmzmPr9zUu7eU/view?usp=sharing
 Run: python check.py <pack_dir>
 
 # Plumbline
