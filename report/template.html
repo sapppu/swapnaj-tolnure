@@ -465,7 +465,7 @@
     <header class="masthead">
       <div class="kicker">Plumbline / spring field report</div>
       <h1>Spring data-quality review</h1>
-      <p class="standfirst"><span class="edit">[[ EDIT: one-sentence standfirst. Say what this report is and who it is for. ]]</span></p>
+      <p class="standfirst">A two-page review of the spring 2025 station record for the coordinator who decides what to publish and where to send the technician.</p>
       <div class="meta">{{period_label}} &nbsp;·&nbsp; {{n_stations}} stations &nbsp;·&nbsp; {{n_faults}} fault findings &nbsp;·&nbsp; {{n_weather}} weather checks &nbsp;·&nbsp; {{n_weeks}} weeks</div>
     </header>
 
@@ -473,13 +473,13 @@
       <div>
         <div class="section-no">01 / The spring summary</div>
         <h2>Is the data good enough to publish?</h2>
-        <p class="answer"><span class="edit">[[ EDIT: your one-sentence answer here. Use the numbers below, not a new claim. ]]</span></p>
+        <p class="answer">The record is good enough to publish with the flagged windows excluded or corrected, but {{visit_name}} needs a site visit first.</p>
         <p class="data-line"><strong>{{n_stations_usable}} of {{n_stations}}</strong> stations are at least 90% usable across the period. <strong>{{n_exclude}}</strong> findings exclude data; <strong>{{n_correct}}</strong> correct it.</p>
       </div>
       <div>
         <div class="section-no">02 / The site visit</div>
         <h2>Where should the technician go?</h2>
-        <p class="answer"><span class="edit">[[ EDIT: your one-sentence answer here. Name {{visit_name}} and say why it comes first. ]]</span></p>
+        <p class="answer">Go to {{visit_name}} first: its temperature bias is live, grows with sunlight, and its past data is excluded rather than corrected.</p>
         <p class="data-line"><strong>{{visit_name}}</strong> ({{visit_id}}) is the recommended first visit: <strong>{{visit_pct}}%</strong> usable, <strong>{{visit_days_lost}} days</strong> excluded.</p>
       </div>
     </section>
@@ -489,7 +489,7 @@
         <div><div class="section-no">03 / Data quality by week</div><h2 id="grid-title">Where the record holds, and where it does not</h2></div>
         <div class="legend" aria-label="Grid key"><span><i class="swatch good"></i>good</span><span><i class="swatch corrected"></i>corrected</span><span><i class="swatch excluded"></i>excluded</span><span><i class="swatch gap"></i>gap</span></div>
       </div>
-      <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining how to read the grid. Each square is one station-week; the colour is the worst action in that week. ]]</span></p>
+      <p class="section-intro">Each square is one station-week; the colour shows the worst action in that week, so one red cell is enough to mark the week.</p>
       <div class="grids">
         <div class="grid-block">
           <h3>Heat &amp; moisture</h3>
@@ -513,7 +513,7 @@
       <div class="section-head">
         <div><div class="section-no">04 / Station by station</div><h2 id="table-title">What was wrong, what was done, what is left</h2></div>
       </div>
-      <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining that usable share is time not excluded; corrections are counted as usable. ]]</span></p>
+      <p class="section-intro">Usable share is the time not excluded or missing; corrected data counts as usable.</p>
       <table class="station-table">
         <thead><tr><th class="station" scope="col">Station</th><th class="wrong" scope="col">What was wrong</th><th class="done" scope="col">What was done</th><th class="usable" scope="col">Usable</th></tr></thead>
         <tbody>{{station_rows}}</tbody>
@@ -538,12 +538,12 @@
         <figure>
           <h3>Rain, day by day</h3>
           {{chart_rain}}
-          <figcaption><span class="edit">[[ EDIT: caption stating the conclusion. {{visit_name}}’s gauge was blocked; the late burst is real rain caught after clearing. ]]</span></figcaption>
+          <figcaption>{{visit_name}}’s gauge was blocked through the late-March rain, then the 33.4 mm burst arrived after clearing—real rain, but its timing is lost.</figcaption>
         </figure>
         <figure>
           <h3>Temperature, day and night</h3>
           {{chart_temp}}
-          <figcaption><span class="edit">[[ EDIT: caption stating the conclusion. {{visit_name}} runs warm in daylight after the diagnosed onset while nights stay near the network. ]]</span></figcaption>
+          <figcaption>After the diagnosed onset, {{visit_name}} runs warm in daylight while nights stay near the network; the gap grows with sunlight.</figcaption>
         </figure>
       </div>
     </section>
@@ -553,7 +553,7 @@
       <div class="visit-grid">
         <div>
           <h2 id="visit-title">Visit {{visit_name}} first</h2>
-          <p class="visit-lede"><span class="edit">[[ EDIT: your recommendation in a short paragraph. Why this station, what the technician should touch first, and what would change your mind. Use the numbers on the right. ]]</span></p>
+          <p class="visit-lede">{{visit_name}} comes first because its temperature fault is live and its past is excluded for now, not corrected. Check the radiation shield first—level, clean, shaded, sensor seated—then compare a handheld reference in full sun near solar noon for 15–20 minutes. If no daytime bias appears, withdraw the visit and check whether any warm offset is limited to clear, low-wind days; that points to exposure or calibration, not a failed sensor. The 24-hour side-by-side is the later test for correct versus exclude.</p>
         </div>
         <div class="visit-data">
           <p><span class="big">{{visit_pct}}%</span><br>of the period usable</p>

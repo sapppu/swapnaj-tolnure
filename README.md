@@ -17,7 +17,7 @@ Plumbline reads a weather-station data pack, finds structural, physical and cros
     pip install pytest
     pytest
 
-The 82 unit and CLI tests build their own synthetic packs. The seven mutation tests in `tests/test_mutations.py` need the uncommitted `pack/` folder because they copy it and inject faults; without it they cannot run.
+The 86 unit and CLI tests build their own synthetic packs. The seven mutation tests in `tests/test_mutations.py` need the uncommitted `pack/` folder because they copy it and inject faults; without it they cannot run.
 
 ## What each check does
 
