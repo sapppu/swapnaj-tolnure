@@ -388,12 +388,15 @@ def _last_value(values: list[float | None]) -> tuple[int, float] | None:
 
 
 def _svg_axes(left: float, right: float, top: float, bottom: float,
-              ymax: float, ymin: float, unit: str) -> list[str]:
+              ymax: float, ymin: float, unit: str,
+              unit_right: bool = False) -> list[str]:
     span = max(1e-9, ymax - ymin)
+    unit_x = right if unit_right else left - 4
+    unit_y = top - 8 if unit_right else top - 4
     lines = [
         f'<line class="axis" x1="{left}" y1="{bottom}" x2="{right}" y2="{bottom}"/>',
         f'<line class="axis" x1="{left}" y1="{top}" x2="{left}" y2="{bottom}"/>',
-        f'<text x="{left - 4}" y="{top - 4}" text-anchor="end" class="unit">{escape(unit)}</text>',
+        f'<text x="{unit_x}" y="{unit_y}" text-anchor="end" class="unit">{escape(unit)}</text>',
     ]
     for frac in (0.0, 0.5, 1.0):
         value = ymin + span * frac
@@ -419,7 +422,7 @@ def _week_ticks(weeks: list[tuple[date, date]], days: list[date],
 
 
 def _chart_frame(title: str, desc: str, inner: list[str],
-                 width: int = 330, height: int = 190) -> str:
+                 width: int = 330, height: int = 260) -> str:
     # Stable id across processes; Python's hash() is salted and made the
     # report differ between two identical runs.
     chart_id = hashlib.sha1(title.encode("utf-8")).hexdigest()[:10]
@@ -445,7 +448,7 @@ def _rain_chart(work: list[Station], flags: list[Flag], visit: Station,
     peer_cum = _cumulative(peer_daily)
     ymax = max(1.0, max(station_cum[-1], peer_cum[-1]))
     ymax = max(1.0, math.ceil(ymax / 10.0) * 10.0)
-    left, right, top, bottom = 30, 250, 18, 168
+    left, right, top, bottom = 38, 250, 26, 232
     inner = []
     dry = [f for f in flags if f.station_id == visit.station_id and f.issue == "dry_window"]
     if dry:
@@ -497,16 +500,20 @@ def _temperature_chart(work: list[Station], flags: list[Flag], visit: Station,
     day = [sum(day_vals[d]) / len(day_vals[d]) if day_vals.get(d) else None for d in days]
     night = [sum(night_vals[d]) / len(night_vals[d]) if night_vals.get(d) else None for d in days]
     all_vals = [v for v in day + night if v is not None]
-    ymax = max(2.0, math.ceil(max((abs(v) for v in all_vals), default=1.0)))
-    left, right, top, bottom = 30, 250, 18, 168
+    max_abs = max((abs(v) for v in all_vals), default=1.0)
+    ymax = max(2.0, math.ceil(max_abs) + 1.0)
+    left, right, top, bottom = 38, 250, 26, 232
     inner = []
     solar = [f for f in flags if f.station_id == visit.station_id and f.issue == "solar_bias"]
     if solar:
-        i = max(0, min(len(days) - 1, (solar[0].start.date() - days[0]).days))
-        x = _x(i, len(days), left, right)
-        inner.append(f'<rect class="shade" x="{x:.1f}" y="{top}" width="{max(1.0, right - x):.1f}" height="{bottom - top}"/>')
-        inner.append(f'<text x="{x + 4:.1f}" y="{top + 9}" class="annotation">bias begins</text>')
-    inner.extend(_svg_axes(left, right, top, bottom, ymax, -ymax, "°C"))
+        start = max(days[0], min(days[-1], solar[0].start.date()))
+        end = max(days[0], min(days[-1], solar[0].end.date()))
+        a, b = days.index(start), days.index(end)
+        x1 = _x(a, len(days), left, right)
+        x2 = _x(b, len(days), left, right)
+        inner.append(f'<rect class="shade" x="{x1:.1f}" y="{top}" width="{max(1.0, x2 - x1):.1f}" height="{bottom - top}"/>')
+        inner.append(f'<text x="{x1 + 4:.1f}" y="{top + 9}" class="annotation">bias begins</text>')
+    inner.extend(_svg_axes(left, right, top, bottom, ymax, -ymax, "°C", unit_right=True))
     inner.append(f'<line class="zero" x1="{left}" y1="{bottom - (bottom - top) / 2:.1f}" x2="{right}" y2="{bottom - (bottom - top) / 2:.1f}"/>')
     inner.append(f'<path class="series muted" d="{_line_path(night, left, right, top, bottom, ymax, -ymax)}"/>')
     inner.append(f'<path class="series accent" d="{_line_path(day, left, right, top, bottom, ymax, -ymax)}"/>')
