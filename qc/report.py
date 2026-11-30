@@ -42,7 +42,7 @@ GROUP_CHANNELS = (
     ("wind_kmh", "wind_dir_deg", "rain_mm", "ghi_wm2"),
 )
 
-STATUS_LABEL = {"good": "good", "corrected": "corrected", "excluded": "excluded"}
+STATUS_LABEL = {"good": "good", "corrected": "corrected", "gap": "gap in the record", "excluded": "excluded"}
 
 
 def summary_values(stations: list[Station], flags: list[Flag]) -> dict[str, object]:
@@ -168,12 +168,19 @@ def _status_cell(st: Station, flags: list[Flag], group: int,
         if f.station_id != st.station_id or f.channel == "metadata":
             continue
         # common-mode keeps are weather context, not a quality change
-        if f.issue == "common_mode" or f.action == "keep":
+        if f.issue == "common_mode":
             continue
         if f.end < lo or f.start >= hi:
             continue
         gi = _group_index(f.channel)
         if gi is None or (gi not in (-1, group)):
+            continue
+        # Priority: excluded > corrected > gap > good.
+        if f.issue == "gap":
+            if status == "good":
+                status = "gap"
+            continue
+        if f.action == "keep":
             continue
         if f.action == "exclude":
             status = "excluded"

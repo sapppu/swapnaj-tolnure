@@ -180,8 +180,12 @@
   }
   .legend span { display: inline-flex; align-items: center; gap: 1.3mm; }
   .swatch { width: 3.2mm; height: 2.2mm; display: inline-block; }
-  .swatch.good { background: var(--grey); }
+  .swatch.good { background: var(--grey); box-shadow: inset 0 0 0 0.3pt #b7b5ac; }
   .swatch.corrected { background: var(--amber); }
+  .swatch.gap {
+    background-color: #f4f3ed;
+    background-image: repeating-linear-gradient(135deg, transparent 0, transparent 1.05mm, #b9b7ae 1.05mm, #b9b7ae 1.45mm);
+  }
   .swatch.excluded { background: var(--red); }
 
   .section-intro {
@@ -246,8 +250,12 @@
   }
   .qgrid .station-name { display: block; color: var(--ink); font-family: var(--serif); font-size: 6.55pt; }
   .qgrid .station-id { display: block; color: var(--muted); font-size: 5.1pt; letter-spacing: 0.06em; }
-  .cell.good { background: var(--grey); }
+  .cell.good { background: var(--grey); box-shadow: inset 0 0 0 0.35pt #b7b5ac; }
   .cell.corrected { background: var(--amber); }
+  .cell.gap {
+    background-color: #f4f3ed;
+    background-image: repeating-linear-gradient(135deg, transparent 0, transparent 1.05mm, #b9b7ae 1.05mm, #b9b7ae 1.45mm);
+  }
   .cell.excluded { background: var(--red); }
   .sr {
     position: absolute;
@@ -479,7 +487,7 @@
     <section aria-labelledby="grid-title">
       <div class="section-head">
         <div><div class="section-no">03 / Data quality by week</div><h2 id="grid-title">Where the record holds, and where it does not</h2></div>
-        <div class="legend" aria-label="Grid key"><span><i class="swatch good"></i>good</span><span><i class="swatch corrected"></i>corrected</span><span><i class="swatch excluded"></i>excluded</span></div>
+        <div class="legend" aria-label="Grid key"><span><i class="swatch good"></i>good</span><span><i class="swatch corrected"></i>corrected</span><span><i class="swatch excluded"></i>excluded</span><span><i class="swatch gap"></i>gap</span></div>
       </div>
       <p class="section-intro"><span class="edit">[[ EDIT: one sentence explaining how to read the grid. Each square is one station-week; the colour is the worst action in that week. ]]</span></p>
       <div class="grids">
@@ -494,7 +502,7 @@
 <tr><th scope="row" class="station"><span class="station-name">Eastside Rec Centre</span><span class="station-id">S05</span></th><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell excluded"><span class="sr">excluded</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">South Hills Fire Station</span><span class="station-id">S06</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">Riverbend Farm</span><span class="station-id">S07</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
-<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr></tbody>
+<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell gap"><span class="sr">gap in the record</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr></tbody>
           </table>
         </div>
         <div class="grid-block">
@@ -508,7 +516,7 @@
 <tr><th scope="row" class="station"><span class="station-name">Eastside Rec Centre</span><span class="station-id">S05</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">South Hills Fire Station</span><span class="station-id">S06</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
 <tr><th scope="row" class="station"><span class="station-name">Riverbend Farm</span><span class="station-id">S07</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr>
-<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr></tbody>
+<tr><th scope="row" class="station"><span class="station-name">Plains Grange Hall</span><span class="station-id">S08</span></th><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell gap"><span class="sr">gap in the record</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell good"><span class="sr">good</span></td><td class="cell corrected"><span class="sr">corrected</span></td></tr></tbody>
           </table>
         </div>
       </div>
